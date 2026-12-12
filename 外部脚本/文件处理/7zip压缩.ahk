@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1269
+﻿;|1.8|2026.11.05|1269
 CandySel := A_Args[1]
 if !CandySel
 {
@@ -20,14 +20,26 @@ o7z.opt.ExcludeFile := ".git"   ; 排除的文件
 
 if !instr(CandySel, "`n")
 {
-	SplitPath, CandySel,, OutDir,, OutFileNameNoExt
+  if CF_IsFolder(CandySel)
+  {
+    SplitPath, CandySel, OutFileName, OutDir
+    OutFileNameNoExt := OutFileName
+  }
+  else
+    SplitPath, CandySel, OutFileName, OutDir,, OutFileNameNoExt
 	7Zip_Add(OutDir "\" OutFileNameNoExt ".zip", CandySel)
 }
 Else
 {
 	loop, parse, CandySel, `n, `r
 	{
-		SplitPath, CandySel,, OutDir,, OutFileNameNoExt
+		if CF_IsFolder(CandySel)
+    {
+      SplitPath, CandySel, OutFileName, OutDir
+      OutFileNameNoExt := OutFileName
+    }
+    else
+      SplitPath, CandySel, OutFileName, OutDir,, OutFileNameNoExt
 		break
 	}
 	loop, parse, CandySel, `n, `r

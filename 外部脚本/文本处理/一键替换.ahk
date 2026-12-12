@@ -1,4 +1,4 @@
-﻿;|2.9|2025.01.30|1588
+﻿;|2.9|2025.09.13|1588
 #Include <Ruyi>
 CandySel := A_Args[1]
 Windy_CurWin_Id := A_Args[2]
@@ -8,7 +8,7 @@ if !Windy_CurWin_Id
 	WinGetTitle, h_hwnd, 获取当前窗口信息 ;ahk_class AutoHotkeyGUI
 	Windy_CurWin_id := StrReplace(h_hwnd, "获取当前窗口信息_")
 }
-
+WinGetTitle, Windy_CurWin_Title, Ahk_ID %Windy_CurWin_id%
 if !CandySel
 {
 	ControlGetText, CandySel, Edit1, 获取当前窗口信息_ 

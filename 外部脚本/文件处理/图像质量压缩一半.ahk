@@ -1,4 +1,4 @@
-﻿;|2.4|2023.09.17|1107
+﻿;|1.0|2023.09.17|1107
 #SingleInstance force
 CandySel := A_Args[1]
 if !CandySel

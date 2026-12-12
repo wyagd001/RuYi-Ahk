@@ -1,22 +1,23 @@
 ﻿;|2.3|2023.08.24|1434
+#Include <Ruyi>
 CandySel := A_Args[1]
-
+A_RuYiDir := RuYi_GetRuYiDir()
 if !CandySel
 {
 	mydesktopiconpos := DeskIcons()
-	FileDelete, % A_ScriptDir "\..\..\临时目录\mdip\" SubStr(A_Now, 1, 8) ".mdip"
-	if !FileExist(A_ScriptDir "\..\..\临时目录\mdip")
-		FileCreateDir, % A_ScriptDir "\..\..\临时目录\mdip"
-	FileAppend, %mydesktopiconpos%, % A_ScriptDir "\..\..\临时目录\mdip\" SubStr(A_Now, 1, 8) ".mdip", UTF-16
+	FileDelete, % A_RuYiDir "\临时目录\mdip\" SubStr(A_Now, 1, 8) ".mdip"
+	if !FileExist(A_RuYiDir "\临时目录\mdip")
+		FileCreateDir, % A_RuYiDir "\临时目录\mdip"
+	FileAppend, %mydesktopiconpos%, % A_RuYiDir "\临时目录\mdip\" SubStr(A_Now, 1, 8) ".mdip", UTF-16
 	Var := A_Now
 	EnvAdd, Var, -7, days
-	FileDelete, % A_ScriptDir "\..\..\临时目录\mdip\" SubStr(Var, 1, 8) ".mdip"
+	FileDelete, % A_RuYiDir "\临时目录\mdip\" SubStr(Var, 1, 8) ".mdip"
 	Return
 }
 else if (CandySel = "restore")
 {
   FileList := ""
-	Loop, Files, % A_ScriptDir "\..\..\临时目录\mdip\*.mdip"
+	Loop, Files, % A_RuYiDir "\临时目录\mdip\*.mdip"
 	{
 		FileList .= A_LoopFileTimeModified "`t" A_LoopFileName "`n"
 	}
@@ -36,7 +37,7 @@ else if (CandySel = "restore")
 Return
 
 Restore:
-FileRead, FileR_coords, % A_ScriptDir "\..\..\临时目录\mdip\" A_ThisMenuItem
+FileRead, FileR_coords, % A_RuYiDir "\临时目录\mdip\" A_ThisMenuItem
 DeskIcons(FileR_coords)
 return
 

@@ -1,13 +1,14 @@
-﻿;|2.9|2024.12.31|1317
+﻿;|1.9|2025.09.09|1317
 #Include <Ruyi>
 #Persistent
 #SingleInstance Force
-IniMenuInifile := A_ScriptDir "\..\配置文件\外部脚本\Ini_收藏夹.ini"
+A_RuYiDir := RuYi_GetRuYiDir()
+IniMenuInifile := A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹.ini"
 if !fileexist(IniMenuInifile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
-CurrentWebBrowserOpen_IniFile := A_ScriptDir "\..\配置文件\外部脚本\运行选中的文本.ini"
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
+CurrentWebBrowserOpen_IniFile := A_RuYiDir "\配置文件\外部脚本\运行选中的文本.ini"
 if !fileexist(CurrentWebBrowserOpen_IniFile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\运行选中的文本_默认配置.ini", % CurrentWebBrowserOpen_IniFile
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\运行选中的文本_默认配置.ini", % CurrentWebBrowserOpen_IniFile
 
 IniMenuobj := ini2obj(IniMenuInifile)
 SetWorkingDir %A_ScriptDir%
@@ -274,14 +275,14 @@ loop 24
 	Btn_Name := SubStr(GetStringIndex(IniMenuobj["如意动作"][a_index], 2), 1, 4)
 	if actionnum < 5000
 	{
-		IniRead, OutputVar, % A_ScriptDir "\..\配置文件\内置动作.ini", Name, % actionnum
-		Icon_Font := GetStringIndex(OutputVar)
+		IniRead, Icon_Font, % A_RuYiDir "\配置文件\内置动作.ini", % actionnum, 图标
 	}
 	else
 	{
-		IniRead, OutputVar, % A_ScriptDir "\..\配置文件\自定义动作.ini", Name, % actionnum
-		Icon_Font := GetStringIndex(OutputVar)
+		IniRead, Icon_Font, % A_RuYiDir "\配置文件\自定义动作.ini", % actionnum, 图标
 	}
+  Icon_Font := SubStr(Icon_Font, 1, 4)
+  ;msgbox % Icon_Font
 	if !Btn_Name
 		break
 	if a_index = 1

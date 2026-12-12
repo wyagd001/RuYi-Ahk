@@ -1,15 +1,17 @@
-﻿;|2.8|2024.11.30|1646
+﻿;|2.8|2026.11.01|1646
 ; 复制路径后，自动打开本地文件(用于github 上帮助文件更新时自动打开本地文件同步更新)
 git:
+#Include <Ruyi>
+A_RuYiDir := RuYi_GetRuYiDir()
+
 ;if !SelectedPath
 ;	SelectedPath := GetSelText()
 SelectedPath := StrReplace(Clipboard, "::")
 SelectedPath := StrReplace(SelectedPath, "/", "\")
 SelectedPath := RegExReplace(SelectedPath, "docs\\(.*)=", "docs\")
 SelectedPath := RegExReplace(SelectedPath, "(.*)\.htm(.*)", "$1.htm")
-;msgbox % SelectedPath
-Ahk_Help_Html_Path := "D:\资料\autohotkey 帮助"
-Ahk_Help_Editor_Path := "F:\Program Files\AutoHotkey\SciTE\SciTE.exe"
+IniRead, Ahk_Help_Html_Path, %A_RuYiDir%\配置文件\外部脚本\文本处理\自动编辑帮助文件.ini, 配置, Ahk_Help_Html_Path
+IniRead, Ahk_Help_Editor_Path, %A_RuYiDir%\配置文件\外部脚本\文本处理\自动编辑帮助文件.ini, 配置, Ahk_Help_Editor_Path
 
 Switch  ; 需要主程序版本 1.1.31.00
 {
@@ -17,9 +19,18 @@ Switch  ; 需要主程序版本 1.1.31.00
 	{
     if InStr(SelectedPath, "zh-cn")
       SelectedPath := SubStr(SelectedPath, InStr(SelectedPath, "docs")+5)
-    else if InStr(SelectedPath, "v1")
+    else if InStr(SelectedPath, "v1\docs")
+    {
+      SelectedPath := SubStr(SelectedPath, InStr(SelectedPath, "docs")+4)
+      ;msgbox % SelectedPath
+    }
+    else if InStr(SelectedPath, "docs\v1")
+    {
       SelectedPath := SubStr(SelectedPath, InStr(SelectedPath, "docs")+8)
-		if FileExist(Ahk_Help_Html_Path "\v1\docs\" SelectedPath)
+      ;msgbox % SelectedPath
+    }
+    htmlfile := Ahk_Help_Html_Path "\v1\docs\" SelectedPath
+		if FileExist(htmlfile)
 		{
 			;if WinExist("ahk_class Notepad3U")
 			;{
@@ -27,7 +38,7 @@ Switch  ; 需要主程序版本 1.1.31.00
 			;	DropFiles(Ahk_Help_Html_Path "\v1\docs\" SelectedPath, "ahk_class Notepad3U")
 			;}
 			;else
-				run "%Ahk_Help_Editor_Path%" "%Ahk_Help_Html_Path%\v1\docs\%SelectedPath%"
+				run "%Ahk_Help_Editor_Path%" "%htmlfile%"
 			return
 		}
 	}
@@ -38,8 +49,9 @@ Switch  ; 需要主程序版本 1.1.31.00
       SelectedPath := SubStr(SelectedPath, InStr(SelectedPath, "docs")+5)
     else if InStr(SelectedPath, "docs\v2")
       SelectedPath := SubStr(SelectedPath, InStr(SelectedPath, "docs")+8)
-    ;msgbox % InStr(SelectedPath, "docs")
-		if FileExist(Ahk_Help_Html_Path "\v2\docs\" SelectedPath)
+    ;msgbox % SelectedPath
+    htmlfile := Ahk_Help_Html_Path "\v2\docs\" SelectedPath
+		if FileExist(htmlfile)
 		{
 			;if WinExist("ahk_class Notepad2U")
 			;{
@@ -47,7 +59,7 @@ Switch  ; 需要主程序版本 1.1.31.00
 			;	DropFiles(Ahk_Help_Html_Path "\v2\docs\" SelectedPath, "ahk_class Notepad2U")
 			;}
 			;else
-			run "%Ahk_Help_Editor_Path%" "%Ahk_Help_Html_Path%\v2\docs\%SelectedPath%"
+			run "%Ahk_Help_Editor_Path%" "%htmlfile%"
 		return
 		}
 	}
@@ -55,7 +67,8 @@ Switch  ; 需要主程序版本 1.1.31.00
 	Default:
 	{
 		SelectedPath := LTrim(SelectedPath,"\")
-		if FileExist(Ahk_Help_Html_Path "\v2\" SelectedPath) && !GetKeyState("ScrollLock" , "T")
+    htmlfile := Ahk_Help_Html_Path "\v2\" SelectedPath
+		if FileExist(htmlfile) && !GetKeyState("ScrollLock" , "T")
 		{
 			;if WinExist("ahk_class Notepad2U")
 			;{
@@ -64,7 +77,7 @@ Switch  ; 需要主程序版本 1.1.31.00
 			;}
 			;else
 			;{
-				run "%Ahk_Help_Editor_Path%" "%Ahk_Help_Html_Path%\v2\%SelectedPath%"
+				run "%Ahk_Help_Editor_Path%" "%htmlfile%"
 			;	sleep, 200
 			;	WinSet, AlwaysOnTop,, ahk_class Notepad2U
 			;}

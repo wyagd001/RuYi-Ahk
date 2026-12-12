@@ -1,4 +1,4 @@
-﻿;|2.2|2023.07.01|1174
+﻿;|1.4|2023.07.01|1174
 CandySel := A_Args[1]
 ;msgbox % CandySel
 CandySel := trim(CandySel, """")

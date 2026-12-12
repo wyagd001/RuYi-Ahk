@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1306
+﻿;|1.9|2023.07.01|1306
 SetClipboardHTML(Clipboard)
 Send ^v
 return

@@ -1,16 +1,18 @@
-﻿;|2.9|2024.12.19|1598
+﻿;|2.9|2025.09.19|1598
 Gui, Add, Text, x10 y10 w60, 类型:
-Gui, Add, ComboBox, xp+70 yp w250 vFormulaTypeIndex gshowNameIndex AltSubmit, 常用||身份证|时间|重复|常规运算
+Gui, Add, ComboBox, xp+70 yp w320 vFormulaTypeIndex gshowNameIndex AltSubmit, 常用||身份证|时间|重复|常规运算
 Gui, Add, Text, x10 yp+30 w60, 名称:
-Gui, Add, ComboBox, xp+70 yp w250 vFormulaNameIndex gshowFormula AltSubmit, 
+Gui, Add, ComboBox, xp+70 yp w320 vFormulaNameIndex gshowFormula AltSubmit, 
 Gui, Add, Text, x10 yp+30 w60, 单元格:
-Gui, Add, Edit, xp+70 yp w250 vReplacedCell,
-Gui, Add, Button, xp+260 yp w60 gReplaceCell, 替换A1
+Gui, Add, Edit, xp+70 yp w320 vReplacedCell,
+Gui, Add, Button, xp+320 yp w60 gReplaceCell, 替换A1
 Gui, Add, Text, x10 yp+30 w60, 区域:
-Gui, Add, Edit, xp+70 yp w250 vSearchRange,
-Gui, Add, Button, xp+260 yp w60 gRefresh, 刷新
+Gui, Add, Edit, xp+70 yp w320 vSearchRange,
+Gui, Add, Button, xp+320 yp w60 gRefresh, 刷新
 Gui, Add, Edit, x10 yp+30 w390 r5 vFormulaEdit,
+Gui, Add, Button, xp+390 yp w60 gCopy, 复制
 Gui, Add, Edit, x10 yp+90 w390 r5 vFilepath,
+Gui, Add, Button, xp+390 yp w60 gReplacefile, 替换
 
 Gui, Add, StatusBar,, 
 Gui, Show, AutoSize, 公式助手
@@ -45,8 +47,8 @@ SJ_ItemsStr := "1. 判断季度||2. 距离合同到期还剩多少天|3. 生肖|
 SJ_Arr := ["=LEN(2^MONTH(A1))&""季度"""
 , "=DATEDIF(TODAY(),A1,""D"")"
 , "=MID(""猴鸡狗猪鼠牛虎兔龙蛇马羊"",MOD(Year(A1),12)+1,1)"
-, "=TEXT(YEAR(A1)&""-""&MONTH(A1)&""-""&DAY(A1),""yyyy-MM-dd"")"
-, "=DATE(YEAR(A1)，MONTH(A1)，DAY(A1))"
+, "=TEXT(YEAR(A1)&""-""&MONTH(A1)&""-""&DAY(A1),""yyyy-MM-dd"")`n=TEXT(A1,""yyyy-mm-dd"")"
+, "=DATE(YEAR(A1)，MONTH(A1)，DAY(A1))`n=DATE(LEFT(A1,4),MID(A1,5,2),RIGHT(A1,2))"
 , "=VALUE(A1)"
 , "=IF(B1=""男"",A1+21915,A1+20089)"
 , "=IF(B1=""男"",DATE(YEAR(A1)+60,MONTH(A1),DAY(A1)),DATE(YEAR(A1)+55,MONTH(A1),DAY(A1)))"
@@ -54,7 +56,7 @@ SJ_Arr := ["=LEN(2^MONTH(A1))&""季度"""
 , "=A1-DATE(YEAR(A1),1,1)+1"
 , "=EOMONTH(A1,0)"
 , "=EOMONTH(A1,-1)+1"
-, "=WEEKDAY(A1,2)"]
+, "=WEEKDAY(A1,2) `n或 =text(A1,""aaaa"")"]
 
 CF_ItemsStr := "1. 是否有重复(满足条件的单元格计数)||2. 重复项目计数(满足多条件的单元格计数)|3. 提取唯一值(重复的只提取一次)|4. 提取唯一值(重复的不提取)|5. 不重复项目计数(多个相同重复的只计为 1)|6. 是否有重复(重复内容首次出现时不提示)|7. 列查找提取同行中的列数据(VLookUp)|8. 反向列查找|9. 非空单元格计数(包含隐藏单元格)|10.非空单元格计数(不包含隐藏单元格)|11.非空单元格计数|12.空单元格计数"
 CF_Arr := ["=IF(COUNTIF(A$1:A$10,A1)>1,""有重复"",""无重复"")"
@@ -90,6 +92,18 @@ return
 ReplaceCell:
 Gui Submit, NoHide
 Tmp_Str := StrReplace(FormulaEdit, "A1", ReplacedCell)
+GuiControl,, FormulaEdit, % Tmp_Str
+return
+
+Copy:
+Gui Submit, NoHide
+Clipboard := FormulaEdit
+return
+
+Replacefile:
+Gui Submit, NoHide
+RegExMatch(FormulaEdit, "'(.*)'", oldtext)
+Tmp_Str := StrReplace(FormulaEdit, oldtext, "'" Filepath "'")
 GuiControl,, FormulaEdit, % Tmp_Str
 return
 
@@ -136,8 +150,6 @@ else if Instr(FormulaStr, "UNIQUE")
 	SB_SetText("UNIQUE(数据区域,[去重方向:=0(默认竖直)],[是否仅返回没有重复的项:=0])")
 else if Instr(FormulaStr, "DATEDIF")
 	SB_SetText("DATEDIF(开始日期,结束日期,日期相差单位)")
-else if Instr(FormulaStr, "TEXT")
-	SB_SetText("TEXT(值,字符串格式)")
 else if Instr(FormulaStr, "SUMIFS")
 	SB_SetText("SUMIFS(求和区域,条件区域1,条件1,条件区域2,条件2...）")
 else if Instr(FormulaStr, "SUMIF")
@@ -154,13 +166,16 @@ else if Instr(FormulaStr, "IF(OR(")
 	SB_SetText("IF(OR(条件1,条件2...）,条件成立返回值[真值],条件不成立返回值[假值])")
 else if Instr(FormulaStr, "EDATE")
 	SB_SetText("Edate(起始日期,月份数(正为加上指定月数, 负数为减去))")
+else if Instr(FormulaStr, "DATE")
+	SB_SetText("DATE(年,月,日)")
 else if Instr(FormulaStr, "WEEKNUM")
 	SB_SetText("WEEKNUM(日期,2(星期一为第一天))")
 else if Instr(FormulaStr, "Round")
 	SB_SetText("Round(数值,保留的小数位数)")
 else if Instr(FormulaStr, "WEEKDAY")
 	SB_SetText("WEEKDAY(数值,参数), 参数值为2表示星期一为1, 星期天为7")
-
+else if Instr(FormulaStr, "TEXT")
+	SB_SetText("TEXT(值,字符串格式)")
 
 else
 	SB_SetText("")

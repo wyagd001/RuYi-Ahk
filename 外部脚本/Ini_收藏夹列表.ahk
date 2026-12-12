@@ -1,15 +1,16 @@
-﻿;|2.9|2024.12.14|1516
+﻿;|2.4|2024.12.14|1516
 #Include <Ruyi>
 #Persistent
 #SingleInstance Force
 Windy_CurWin_Id := A_Args[1]
+A_RuYiDir := RuYi_GetRuYiDir()
 
-IniMenuInifile := A_ScriptDir "\..\配置文件\外部脚本\Ini_收藏夹.ini"
+IniMenuInifile := A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹.ini"
 if !fileexist(IniMenuInifile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
-CurrentWebBrowserOpen_IniFile := A_ScriptDir "\..\配置文件\外部脚本\运行选中的文本.ini"
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
+CurrentWebBrowserOpen_IniFile := A_RuYiDir "\配置文件\外部脚本\运行选中的文本.ini"
 if !fileexist(CurrentWebBrowserOpen_IniFile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\运行选中的文本_默认配置.ini", % CurrentWebBrowserOpen_IniFile
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\运行选中的文本_默认配置.ini", % CurrentWebBrowserOpen_IniFile
 
 IniMenuobj := ini2obj(IniMenuInifile)
 Global IniMenuobj, IniMenuInifile

@@ -87,3 +87,21 @@ CF_IsFolder(sfile){
 	else
 		return 0
 }
+
+; ShowMsgOrTip = 1 显示对话框
+; ShowMsgOrTip = 0 不显示对话框或工具提示
+CF_FileRecycle(FilePattern, ShowMsgOrTip := 0)
+{
+	if (ShowMsgOrTip = 1)
+	{
+		MsgBox, 4, 删除提示, 确定要把文件放入回收站吗？`n`n%FilePattern%
+		IfMsgBox Yes
+			FileRecycle, %FilePattern%
+	}
+	else
+	{
+		FileRecycle, %FilePattern%
+		if (ShowMsgOrTip != 0)
+			CF_ToolTip("文件 " FilePattern " 已删除到回收站.", 2000)
+	}
+}

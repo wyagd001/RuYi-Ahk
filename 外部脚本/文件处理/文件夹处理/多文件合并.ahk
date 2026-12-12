@@ -1,8 +1,16 @@
-﻿;|2.8|2024.10.10|1548
+﻿;|2.8|2025.09.10|1548
+#Include <Ruyi>
 #Include <File_GetEncoding>
 #Include <AutoXYWH>
+A_RuYiDir := RuYi_GetRuYiDir()
+IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+if InStr(notepad2, "%A_ScriptDir%")
+{
+	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
+}
+
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\..\脚本图标\如意\f156.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\f156.ico"
 
 CandySel :=  A_Args[1]
 ;CandySel := "C:\Documents and Settings\Administrator\Desktop\Gui"
@@ -11,10 +19,11 @@ Gui, Add, Text, x10 y15 h25, 文件夹:
 Gui, Add, Edit, xp+80 yp-5 w610 h25 vsfolder, % CandySel
 Gui, Add, Button, xp+625 yp-2 w60 h30 gstartsearch, 载入
 Gui, Add, Text, x10 yp+40 h25, 指定扩展名:
-Gui, Add, Edit, xp+80 yp-5 w610 h25 vsExt, % "txt,ahk,ahk2,md"
+list := "ahk||txt|txt,ahk,ahk2,md,ini"
+Gui, Add, ComboBox, xp+80 yp-5 w610 h25 vsExt r6, %list%
 Gui, Add, Button, xp+625 yp w60 h30 gexemerge, 执行
 
-Gui, Add, Text, x10 yp+40 w60, 文件名(可选):
+Gui, Add, Text, x10 yp+40 w90, 文件名(可选):
 Gui, Add, Edit, xp+80 yp-3 w360 h25 vofilename,
 gui, add, Text, xp+370 yp+3 w60, 输出编码:
 gui, add, ComboBox, xp+80 yp-3 w100  vOut_Code, ANSI(中文简体)|UTF-8 Raw|UTF-8 BOM||Unicode(UTF-16)
@@ -365,7 +374,9 @@ if RF
 {
 	LV_GetText(Tmp_file, RF, 8)
 }
-run notepad  %Tmp_file%
+run "%notepad2%" %Tmp_file%
+if ErrorLevel
+  run notepad %Tmp_file%
 return
 
 openfilefromlist:

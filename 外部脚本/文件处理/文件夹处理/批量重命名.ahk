@@ -1,4 +1,4 @@
-﻿;|2.6|2024.03.27|1352
+﻿;|2.1|2025.09.17|1352
 #SingleInstance force
 Menu, Tray, UseErrorLevel
 Menu, Tray, Icon, % A_ScriptDir "\..\..\..\脚本图标\如意\f17f.ico"
@@ -34,10 +34,11 @@ gui, add, ComboBox, xp+140 yp+5 w450 vmyedit1,
 gui, add, Button, xp+460 yp w80 gruncomm default, 预览
 
 gui, add, Text, x170 yp+40 w140 vmyparam2, 参数2:
-gui, add, ComboBox, xp+140 yp w240 vmyedit2,
+gui, add, ComboBox, xp+140 yp w450 vmyedit2,
+gui, add, Button, xp+460 yp w100 gclearnewname default, 清空新文件列
 
 gui, add, Text, x170 yp+40 w140 vmyparam3, 参数3:
-gui, add, Edit, xp+140 yp w240 vmyedit3,
+gui, add, ComboBox, xp+140 yp w450 vmyedit3,
 
 Gui, Add, ListView, x170 y165 w900 h445 -Readonly Grid Checked hwndHLV vMyListView, 序号`n文件名`n扩展名`n修改日期`n相对路径`n新文件名
 gui, add, Button, xp+170 yp+455 w80 gcheckallfile default, 全选
@@ -59,8 +60,8 @@ gui, show, AutoSize, 文件批量重命名
 return
 
 延时加载界面:
-GuiControl,, comm, % "查找替换`n`n正则替换`n添加`n属性标签覆盖`n按位置删除"
- . "`n删除数字或字母`n序号`n按符号分割后重排`n英文首字母大写`n逆序`n简体与繁体`n中文转拼音`n修改扩展名`n半角与全角`nuri编码转中文字符"
+GuiControl,, comm, % "查找替换`n`n正则替换`n添加`n属性标签覆盖`n按位置提取"
+ . "`n删除数字或字母`n序号`n按符号分割后重排`n英文字母`n逆序`n简体与繁体`n中文转拼音`n修改扩展名`n半角与全角`nuri编码转中文字符"
 gosub updateparam
 gosub updatesb
 gosub reloadfolder
@@ -108,6 +109,11 @@ if IsLabel(comm)
 }
 return
 
+clearnewname:
+Loop % LV_GetCount()
+	LV_Modify(A_index, "-Check col6", "")
+return
+
 updateparam:
 Gui Submit, nohide
 if (comm = "查找替换")
@@ -117,26 +123,27 @@ if (comm = "查找替换")
 else if (comm = "正则替换")
 {
 	commmode("正则表达式:", "替换为:",, "enable", "enable")
-	GuiControl,, myedit1, `n[^\x00-\xff]+`n`n[\x00-\xff]+`n[^0-9\.\+\-\*/]+
-	GuiControl,, myedit2, `n `n`n$1❤❤❤第一组子模式字符`n
+	GuiControl,, myedit1, `n[^\x00-\xff]+`n`n[\x00-\xff]+`n[^0-9\.\+\-\*/]+`n(.+?)\s*-\s*(.+)\.([^.]+)
+	GuiControl,, myedit2, `n `n`n$1❤❤❤第一组子模式字符`n$2 - $1.$3
 }
 else if (comm = "添加")
 {
 	commmode("开头添加的字符串:", "结束添加的字符串:", "指定位置:", "enable", "enable", "enable")
 	GuiControl,, myedit1, `n`n`n\所有者\_
 	GuiControl,, myedit2, `n`n`n_\创建日期\
-	GuiControl,, myedit3, 数字|将添加的字符
+	GuiControl, Text, myedit3, 位置数字|将添加的字符
 }
 else if (comm = "属性标签覆盖")
 {
 	commmode("属性标签的模板:",,, "enable")
 	GuiControl,, myedit1, `n\参与创作的艺术家\ - \标题\❤❤❤音频文件`n桂林旅游_\分辨率\❤❤❤图片文件`n拍摄_\帧宽度\*\帧高度\❤❤❤视频文件`n\产品名称\_\文件版本\❤❤❤程序文件
 }
-else if (comm = "按位置删除")
+else if (comm = "按位置提取")
 {
-	commmode("开始位置:", "结束位置:",, "enable", "enable")
-	GuiControl,, myedit1, `n1`n`n2`n-1❤❤❤删除右边倒数第一个字符`n-2❤❤❤删除右边倒数第二个字符
+	commmode("开始位置:", "提取长度:", "从原文件名提取", "enable", "enable", "enable")
+	GuiControl,, myedit1, `n1`n`n2`n0❤❤❤从最后一个字符开始`n-1❤❤❤从倒数第2个字符开始`n-2❤❤❤从倒数第3个字符开始
 	GuiControl,, myedit2, `n`n`n1`n2`n-1❤❤❤文件名末尾省略掉1个字符
+  GuiControl,, myedit3, `n1❤❤❤从原文件名提取`n`n0❤❤❤从预览文件名提取
 }
 else if (comm = "序号")
 {
@@ -153,6 +160,11 @@ else if (comm = "删除数字或字母")
 {
 	commmode("删除模式:",,, "enable")
 	GuiControl,, myedit1, `n删除数字`n`n删除英文字母`n删除数字和字母`n
+}
+else if (comm = "英文字母")
+{
+	commmode("转换模式:",,, "enable")
+	GuiControl,, myedit1, 首字母大写`n`n全部大写`n全部小写
 }
 else if (comm = "简体与繁体")
 {
@@ -196,7 +208,7 @@ commmode(p1:="参数1:", p2:="参数2:", p3:="参数3:", st1:="Disable", st2:="D
 	GuiControl,, myparam3, % p3
 	GuiControl,, myedit1, `n
 	GuiControl,, myedit2, `n
-	GuiControl,, myedit3
+	GuiControl,, myedit3, `n
 	GuiControl, % st1, myedit1
 	GuiControl, % st2, myedit2
 	GuiControl, % st3, myedit3
@@ -361,14 +373,14 @@ Return A_IsUnicode ? OutFile : StrGet(&OutFile, "UTF-16")
 }
 
 ;;;;;;;;;;;;;批量重命名的模式开始;;;;;;;;;;;;;;;;;;;;;;;;;
-查找替换:
+查找替换:    ; 搜索替换文件名, 包括扩展名 例如 a.ahk
 if InStr(myedit2, "\")
 	prams_arr2 := getxproprams(myedit2)
 Loop % LV_GetCount()
 {
-	LV_GetText(A_LvFileName, A_index, 2)
-	LV_GetText(A_LvRelPath, A_index, 5)
-  LV_GetText(A_LvNewName, A_index, 6)
+	LV_GetText(A_LvFileName, A_index, 2)  ; 原文件名
+	LV_GetText(A_LvRelPath, A_index, 5)   ; 相对路径
+  LV_GetText(A_LvNewName, A_index, 6)   ; 新文件名
 	A_LvFilePath := myfolderpath A_LvRelPath A_LvFileName
 	if InStr(myedit2, "\")
 	{
@@ -409,7 +421,7 @@ Loop % LV_GetCount()
 LV_ModifyCol()
 return
 
-添加:
+添加:   ; 在文件名的开头和结束位置添加字符, 不包括 ".扩展名"
 if InStr(myedit1, "\")
 	prams_arr1 := getxproprams(myedit1)
 if InStr(myedit2, "\")
@@ -451,7 +463,7 @@ if !RegExMatch(myedit3, "(\d)+\|")
 			newname := SafeFileName(ModeS1 A_LvFileNameNoext ModeS2)
 		if !InStr(myedit1, "\") and !InStr(myedit2, "\")
 			newname := SafeFileName(myedit1 A_LvFileNameNoext myedit2)
-		LV_Modify(A_index, "Check col6", newname "." A_LvFileExt)
+		LV_Modify(A_index, "Check col6", newname (A_LvFileExt ? ("." A_LvFileExt) : ""))
 	}
 }
 Else
@@ -468,7 +480,7 @@ Else
 		Name1 := SubStr(A_LvFileNameNoext, 1, Tmp_Arr[1])
 		Name2 := SubStr(A_LvFileNameNoext, Tmp_Arr[1]+1)
 		newname := SafeFileName(Name1 Tmp_Arr[2] Name2)
-		LV_Modify(A_index, "Check col6", newname "." A_LvFileExt)
+		LV_Modify(A_index, "Check col6", newname (A_LvFileExt ? ("." A_LvFileExt) : ""))
 	}
 }
 LV_ModifyCol()
@@ -531,12 +543,14 @@ Else
 	{
 		; 1|1|前|图片
 		MEArr := StrSplit(myedit1, "|")
-		StartIndex := MEArr[1] ? MEArr[1] - 1 : 0
-		Indexwidth := MEArr[2] ? MEArr[2] : 1
-		IndexPos   := MEArr[3] ? (MEArr[3] = "前") ? 1 : 2 : 1
-		specifyName := MEArr[4] ? MEArr[4] : ""
+    ; 开始序号|序号长度|序号位置|指定文件名
+		StartIndex := MEArr[1] ? MEArr[1] - 1 : 0                 ; 开始序号
+		Indexwidth := MEArr[2] ? MEArr[2] : 1                     ; 序号长度
+		IndexPos   := MEArr[3] ? ((MEArr[3] = "后") ? 2 : 1) : 1    ; 序号位置 前后
+		specifyName := MEArr[4] ? MEArr[4] : ""                   ; 改为指定文件名
 		;ToolTip % IndexPos
-		;MsgBox % myfolderpath "\*." (fext ? fext : "*")
+		;MsgBox % Indexwidth "|" IndexPos
+    ;MsgBox % "{:0" Indexwidth "}"
 		Loop % LV_GetCount()
 		{
 			LV_GetText(A_LvFileName, A_index, 2)
@@ -547,9 +561,15 @@ Else
 			if (IndexPos = 1)
 			{
 				if specifyName
+        {
 					newname := SafeFileName(myedit2 Format("{:" Indexwidth "}", StartIndex+A_index) myedit3 specifyName "." A_LvFileExt)
+          ;msgbox % "000" myedit2 Format("{:" Indexwidth "}", StartIndex+A_index) myedit3 "`n" specifyName
+        }
 				Else
-					newname := SafeFileName(myedit2 Format("{:" Indexwidth "}", StartIndex+A_index) myedit3 A_LvNewName?A_LvNewName:A_LvFileName)
+        {
+					newname := SafeFileName(myedit2 Format("{:" Indexwidth "}", StartIndex+A_index) myedit3 (A_LvNewName?A_LvNewName:A_LvFileName))
+          msgbox % "001" myedit2 "`n" Format("{:" Indexwidth "}", StartIndex+A_index) "`n" myedit3 "`n" (A_LvNewName?A_LvNewName:A_LvFileName)
+        }
 			}
 			if (IndexPos = 2)
 			{
@@ -565,26 +585,27 @@ Else
 LV_ModifyCol()
 return
 
-按位置删除:
+按位置提取:
 myedit1 := SubStr(myedit1, 1, (pos := InStr(myedit1, "❤❤❤")) ? pos - 1 : 20)
-myedit2:= SubStr(myedit2, 1, (pos := InStr(myedit1, "❤❤❤")) ? pos - 1 : 20)
+myedit2:= SubStr(myedit2, 1, (pos := InStr(myedit2, "❤❤❤")) ? pos - 1 : 20)
+myedit3:= SubStr(myedit3, 1, (pos := InStr(myedit3, "❤❤❤")) ? pos - 1 : 20)
+;msgbox % myedit1 "|" myedit2
 Loop % LV_GetCount()
 {
 	LV_GetText(A_LvFileName, A_index, 2)
 	LV_GetText(A_LvRelPath, A_index, 5)
   LV_GetText(A_LvNewName, A_index, 6)
 	;A_LvFilePath := myfolderpath A_LvRelPath A_LvFileName
-	SplitPath, % A_LvNewName?A_LvNewName:A_LvFileName,,, A_LvFileExt, A_LvFileNameNoext
-
+  if (myedit3=0)
+    SplitPath, % A_LvNewName?A_LvNewName:A_LvFileName,,, A_LvFileExt, A_LvFileNameNoext
+  else
+    SplitPath, % A_LvFileName,,, A_LvFileExt, A_LvFileNameNoext
+  
+  ;msgbox % SubStr(A_LvFileNameNoext, myedit1, myedit2)
 	if myedit2
-		newname := SafeFileName(StrReplace(A_LvFileNameNoext, SubStr(A_LvFileNameNoext, myedit1, myedit2),,, 1))
+		newname := SafeFileName(SubStr(A_LvFileNameNoext, myedit1, myedit2))
 	Else
-	{
-		if (myedit1 > 0)
-			newname := SafeFileName(StrReplace(A_LvFileNameNoext, SubStr(A_LvFileNameNoext, myedit1),,, 1))
-		Else
-			newname := SafeFileName(SubStr(A_LvFileNameNoext, 1, myedit1))
-	}
+		newname := SafeFileName(SubStr(A_LvFileNameNoext, myedit1))
 	if (newname != "")
 	{
 		LV_Modify(A_index, "Check col6", newname "." A_LvFileExt)
@@ -688,31 +709,39 @@ Loop % LV_GetCount()
 LV_ModifyCol()
 return
 
-英文首字母大写:
+英文字母:
 Loop % LV_GetCount()
 {
-	LV_GetText(A_LvFileName, A_index, 2)
-	LV_GetText(A_LvRelPath, A_index, 5)
+  LV_GetText(A_LvFileName, A_index, 2)
+  LV_GetText(A_LvRelPath, A_index, 5)
   LV_GetText(A_LvNewName, A_index, 6)
-	;A_LvFilePath := myfolderpath A_LvRelPath A_LvFileName
-	SplitPath,  % A_LvNewName?A_LvNewName:A_LvFileName,,, A_LvFileExt, A_LvFileNameNoext
+  ;A_LvFilePath := myfolderpath A_LvRelPath A_LvFileName
+  SplitPath,  % A_LvNewName?A_LvNewName:A_LvFileName,,, A_LvFileExt, A_LvFileNameNoext
 
-	str1 := newname := Position := ""
-	Loop, Parse, A_LvFileNameNoext, %A_Space%_-()[]{}
-	{
-		; 计算分隔符的位置.  
-		Position += StrLen(A_LoopField) + 1
-		; 获取解析循环中找到的分隔符.
-		Delimiter := SubStr(A_LvFileNameNoext, Position, 1)
-		;msgbox % Position " - " Delimiter
-		str1 := Format("{:T}", A_LoopField)
-		newname .= str1 . Delimiter 
-	}
-	if (newname !== A_LvFileNameNoext)
-	{
-		LV_Modify(A_index, "Check col6", newname "." A_LvFileExt)
-	}
+  str1 := newname := Position := ""
+  Loop, Parse, A_LvFileNameNoext, %A_Space%_-()[]{}
+  {
+    ; 计算分隔符的位置.  
+    Position += StrLen(A_LoopField) + 1
+    ; 获取解析循环中找到的分隔符.
+    Delimiter := SubStr(A_LvFileNameNoext, Position, 1)
+    
+    if (myedit1 = "首字母大写")
+      para := "{:T}"
+    else if (myedit1 = "全部大写")
+      para := "{:U}"
+    else if (myedit1 = "全部小写")
+      para := "{:L}"
+    str1 := Format(para, A_LoopField)
+    newname .= str1 . Delimiter
+    ;msgbox % Position "|" str1 "|" Delimiter "|" newname
+  }
+  if (newname !== A_LvFileNameNoext)
+  {
+    LV_Modify(A_index, "Check col6", newname "." A_LvFileExt)
+  }
 }
+
 LV_ModifyCol()
 return
 

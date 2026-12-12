@@ -1,4 +1,4 @@
-﻿;|2.6|2024.04.12|1262
+﻿;|1.8|2025.09.29|1262
 #SingleInstance force
 Menu, Tray, UseErrorLevel
 Menu, Tray, Icon, % A_ScriptDir "\..\脚本图标\如意\e8e8.ico"
@@ -55,7 +55,7 @@ else if (comm = "USB调试")
 else if (comm = "网络调试")
 {
 	commmode("预设命令:", "参数:", "enable", "enable")
-	GuiControl,, myedit1, 开启网络调试|连接手机||断开连接|无线配对|查看连接的设备
+	GuiControl,, myedit1, 开启网络调试||连接手机|断开连接|无线配对|查看连接的设备
 }
 else if (comm = "电脑端文件")
 {
@@ -435,6 +435,8 @@ if RegExMatch(myedit3, "^adb\s")
 	myedit3 := SubStr(myedit3, 5)
 
 Run %comSpec% /k adb %myedit3%, %A_ScriptDir%\..\引用程序
+sleep 1200
+send adb %myedit3%
 Return
 
 Guiescape:

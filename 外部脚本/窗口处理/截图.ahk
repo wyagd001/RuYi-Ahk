@@ -1,4 +1,4 @@
-﻿;|2.4|2023.10.06|1171,1172,1360
+﻿;|1.4|2023.10.06|1171,1172,1360
 #SingleInstance force
 #include <ImagePut>
 CandySel := A_Args[1]                                     ; 截图保存的文件路径

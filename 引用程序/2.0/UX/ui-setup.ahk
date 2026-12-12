@@ -143,22 +143,19 @@ class InstallGui extends AutoHotkeyUxGui {
         if A_IsCompiled && IsSet(Installation)
             cmd := Format('"{1}" /to "{2}"', A_ScriptFullPath, installDir)
         else
-            cmd := Format('"{1}" /script "{2}\install.ahk" /to "{3}"', A_AhkPath, A_ScriptDir, installDir)
+            cmd := Format('"{1}" /script "{2}\install.ahk" /to "{3}" /owner {4}', A_AhkPath, A_ScriptDir, installDir, this.Hwnd)
         if !requireAdmin
             cmd .= ' /user'
         else if !A_IsAdmin
             cmd := '*RunAs ' cmd
+        this['InstallButton'].Enabled := false
+        this['InstallButton'].Text := "Installing..."
         try
-            Run cmd,,, &pid
-        catch as e {
+            RunWait cmd,,, &pid
+        catch as e
             if A_LastError != 1223 ; ERROR_CANCELLED
                 MsgBox e.Message "`n`n" e.Extra,, 'IconX'
-        } else {
-            this['InstallButton'].Enabled := false
-            this['InstallButton'].Text := "Installing..."
-            ProcessWaitClose pid
-            ExitApp
-        }
+        ExitApp
     }
 }
 

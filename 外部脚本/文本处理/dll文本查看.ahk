@@ -1,6 +1,6 @@
 ﻿;|2.3|2023.09.01|1450
 #Include <Ruyi>
-; %SystemRoot%\system32\shell32.dll,-16769
+; .
 ; @shell32.dll,-30397
 ; @shell32.dll,-30318
 ; @%SystemRoot%\system32\shell32.dll,-4153
@@ -25,7 +25,7 @@ if !CandySel
 	if !CandySel
 		exitapp
 }
-
+CandySel := StrReplace(CandySel, "，", ",")
 Tmp_Arr := StrSplit(CandySel, ",")
 dllfile := Trim(Tmp_Arr[1], " """)
 dllfile := Deref(dllfile)

@@ -1,5 +1,8 @@
-﻿;|3.0|2025.08.19|多条目
-ATA_settingFile := A_ScriptDir "\..\..\配置文件\如一.ini"
+﻿;|1.3|2025.08.19|多条目
+#Include <Ruyi>
+A_RuYiDir := RuYi_GetRuYiDir()
+CurrentWebBrowserOpen_IniFile := A_RuYiDir "\配置文件\外部脚本\运行选中的文本.ini"
+;CurrentWebBrowserOpen_IniFile := A_ScriptDir "\..\..\配置文件\如一.ini"
 ATA_filepath := A_Args[1]
 
 DetectHiddenWindows, On
@@ -23,9 +26,9 @@ if !ATA_filepath
 ;msgbox %Windy_CurWin_ProcName% "%ATA_filepath%"
 CurrentWebOpen:
 ; ATA_filepath 含有 "/" 字符时, 使用浏览器打开, 网址中不支持中文字符
-IniRead, Default_Browser, %ATA_settingFile%, Browser, Default_Browser, %A_Space%
-IniRead, url, %ATA_settingFile%, Browser, Default_Url
-IniRead, InUse_Browser, %ATA_settingFile%, Browser, InUse_Browser
+IniRead, Default_Browser, %CurrentWebBrowserOpen_IniFile%, Browser, Default_Browser, %A_Space%
+IniRead, url, %CurrentWebBrowserOpen_IniFile%, Browser, Default_Url
+IniRead, InUse_Browser, %CurrentWebBrowserOpen_IniFile%, Browser, InUse_Browser
 ;msgbox % Default_Browser " - " ATA_filepath
 If Default_Browser
 {
@@ -37,7 +40,7 @@ If Default_Browser
 			{
 				run %A_LoopField% "%ATA_filepath%",, UseErrorLevel
 				if !ErrorLevel
-				break
+          break
 			}
 			if (ErrorLevel = "error")
 				msgbox A_LastError

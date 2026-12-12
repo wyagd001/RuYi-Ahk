@@ -17,6 +17,7 @@ WinSpyGui() {
     Global oGui
     
     try TraySetIcon "inc\spy.ico"
+    try TraySetIcon "UX\inc\spy.ico" ; for CreateWindowSpyRedirect
     DllCall("shell32\SetCurrentProcessExplicitAppUserModelID", "wstr", "AutoHotkey.WindowSpy")
     
     oGui := Gui("AlwaysOnTop Resize MinSize +DPIScale","Window Spy for AHKv2")
@@ -84,6 +85,8 @@ TryUpdate() {
     If !oGui.HasProp("txtNotFrozen") ; WinSpyGui() not done yet, return until it is
         return
     
+    try DllCall("SetThreadDpiAwarenessContext", "ptr", -4) ; disable DPI virtualization of coords
+    
     Ctrl_FollowMouse := oGui["Ctrl_FollowMouse"].Value
     CoordMode "Mouse", "Screen"
     MouseGetPos &msX, &msY, &msWin, &msCtrl, 2 ; get ClassNN and hWindow
@@ -133,8 +136,8 @@ TryUpdate() {
     
     if (curCtrl) {
         ctrlTxt := ControlGetText(curCtrl)
-        WinGetClientPos(&sX, &sY, &sW, &sH, curCtrl)
-        ControlGetPos &cX, &cY, &cW, &cH, curCtrl
+        WinGetClientPos(&sX, &sY, &cW, &cH, curCtrl)
+        ControlGetPos &cX, &cY, &sW, &sH, curCtrl
         
         cText := "ClassNN:`t" curCtrlClassNN "`n"
                . "Text:`t" textMangle(ctrlTxt) "`n"

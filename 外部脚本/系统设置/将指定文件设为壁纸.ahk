@@ -1,4 +1,4 @@
-﻿;|2.2|2023.08.01|1332
+﻿;|2.0|2023.08.01|1332
 Random, rand, 1, 5
 imgpath := A_ScriptDir . "\..\..\临时目录\BZ_" rand ".jpg"
 imgpath := GetFullPathName(imgpath)

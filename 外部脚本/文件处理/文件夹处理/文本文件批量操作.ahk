@@ -1,7 +1,13 @@
-﻿;|2.9|2024.12.12|1333
+﻿;|2.0|2024.12.12|1333
 #Include <File_GetEncoding>
+A_RuYiDir := RuYi_GetRuYiDir()
+IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+if InStr(notepad2, "%A_ScriptDir%")
+{
+	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
+}
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\..\脚本图标\如意\f17f.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\f17f.ico"
 CandySel :=  A_Args[1]
 ;CandySel := "C:\Documents and Settings\Administrator\Desktop\新建文件夹"
 Gui, Add, Text, x10 y15 h25, 查找文件夹:
@@ -65,7 +71,9 @@ if RF
 {
 	LV_GetText(Tmp_file, RF, 7)
 }
-run notepad  %Tmp_file%
+run "%notepad2%" %Tmp_file%
+if ErrorLevel
+  run notepad %Tmp_file%
 return
 
 openfilefromlist:

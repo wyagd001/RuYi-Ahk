@@ -1,9 +1,13 @@
-﻿;|2.9|2024.12.14|1220
+﻿;|2.4|2026.10.30|1220
+;更新历史
+;2026.10.30 代码查询中新增基金净值查询功能, 支持批量查询 008020;008087;010210
 #Include <Ruyi>
 #Include <WinHttp>
+#Include %A_ScriptDir%\..\..\引用程序\lib\JSON.ahk
 Menu, Tray, UseErrorLevel
 Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\e9d2.ico"
 SetFormat, float, 10.4
+; 008020;008087;010210;320007;340008;161810;161005;519702;006327;009777;001763;163402;162703;001632;012414;110022;005827;001594;001071;005064;004854;004856;008928;001606;163113;008280;003624;005968;003096;003634;005609;011103;501057;005918;004348;014532;002611;012349;009017;001040;163406;009988;202101;002166;270002;002961;003547;012832;012680
 
 ; <title>上证指数 3167.24 +1.08%(33.99)股票价格-行情-走势图-行情-金融界</title>
 ; [\+\-]?\d+\.\d+%?
@@ -16,7 +20,7 @@ settingobj := ini2obj(settingInifile)
 Global settingobj, settingInifile
 ColorsOn := settingobj["选项"]["显示颜色"]
 speccolor := settingobj["选项"]["仅五六列显示颜色"]
-Gui, Add, ListView, w760 h250 hwndHLV vgupiaolistview, 序号|股票代码|股票名称|价格点数|涨跌|涨幅|涨跌(元)|持仓份额|单价(元)|投入(元)|盈亏(元)|
+Gui, Add, ListView, w760 h550 hwndHLV vgupiaolistview, 序号|股票代码|股票名称|价格点数|涨跌|涨幅|涨跌(元)|持仓份额|单价(元)|投入(元)|盈亏(元)|
 CLV := New LV_Colors(HLV)
 Gui, Add, Button, grefresh, 刷新
 Gui, Add, CheckBox, xp+60 yp vColorsOn ggcolor h25, 是否显示颜色
@@ -29,7 +33,8 @@ Gui, Add, Button, xp yp+28 w60 gDelListItem, 删除
 Gui, Add, Button, xp yp+40 w60 gMoveRow_Up, 向上
 Gui, Add, Button, xp yp+28 w60 gMoveRow_Down, 向下
 
-Gui, Add, Button, xp yp+40 w60 gopenweb, 打开网页
+Gui, Add, Button, xp yp+40 w60 gopenweb, 打开搜索
+Gui, Add, Button, xp yp+28 w60 gopenweb2, 打开网页
 Gui, Add, Button, xp yp+28 w60 gopensetfile, 打开配置
 Gui, Add, Button, xp yp+28 w60 gsearchcode, 代码查询
 
@@ -94,11 +99,11 @@ if ColorsOn
 		else if (OutputVar + 0 < 0)
 		{
 			if !speccolor
-				CLV.Row(A_Index, , "0x00FF00")
+				CLV.Row(A_Index, , "0x43A862")
 			else
 			{
-				CLV.Cell(A_Index, 5,, "0x00FF00")
-				CLV.Cell(A_Index, 6,, "0x00FF00")
+				CLV.Cell(A_Index, 5,, "0x43A862")
+				CLV.Cell(A_Index, 6,, "0x43A862")
 			}
 		}
 	}
@@ -128,13 +133,12 @@ ExitApp
 
 Gupiao(Code)
 {
-	if (Code="000001") or (instr(code, "6") = 1) or (instr(code, "51") = 1) or (instr(code, "56") = 1) or (instr(code, "58") = 1)  ; 股票和ETF
+	if (Code="000001") or (instr(code, "6") = 1) or (instr(Code, "50") = 1) or (instr(code, "51") = 1) or (instr(code, "56") = 1) or (instr(code, "58") = 1)  ; 股票和ETF
 		url := "https://summary.jrj.com.cn/stock/sh/" code
 	else
 		url := "https://summary.jrj.com.cn/stock/sz/" code
 	webs := WinHttp.URLGet(url, "Charset:UTF-8")
-	;if (code=515980)
-		;msgbox % webs
+
 	RegExMatch(webs, "<title>(.*)?</title>", Wtitle)
 	RegExMatch(Wtitle1, "([\+\-]?\d+\.\d+%?)\s([\+\-]?\d+\.\d+%?)\(([\+\-]?\d+\.\d+%?)", Value)
 	if !Value3
@@ -146,7 +150,29 @@ Gupiao(Code)
 	GPOBJ["涨跌"] := Value3
 	Array := StrSplit(Wtitle1, " ")
 	GPOBJ["名称"] := Array[1]
+  ;if (code=501057)
+		;msgbox % Value1 "`n" Array[1] "`n"
 	return GPOBJ
+}
+
+jijin(code, targetDates, targetDatee)
+{
+	url := "http://api.fund.eastmoney.com/f10/lsjz?fundCode=" code "&pageIndex=1&startDate=" targetDates "&endDate=" targetDatee "&pageSize=30"
+  Refererurl := "http://fundf10.eastmoney.com/jjjz_" code ".html"
+  jsonstr := WinHttp.URLGet(url, "Charset:UTF-8", "Referer:" Refererurl)
+  ;msgbox % jsonstr
+; {"LSJZList":[{"FSRQ":"2026-11-04","DWJZ":"1.3533","LJJZ":"1.3533","SDATE":null,"ACTUALSYI":"","NAVTYPE":"1","JZZZL":"5.55","SGZT":"开放申购","SHZT":"开放赎回","FHFCZ":"","FHFCZ10":"","FHFCBZ":"","DTYPE":null,"FHSP":""}],"FundType":"001","SYType":null,"isNewType":false,"Feature":"030,031,050,051,054"}
+  try{
+    jjobj := JSON.Load(jsonstr)
+}catch e{
+    MsgBox % "解析错误：" e.Message
+}
+;MsgBox % JSON.Dump(jjobj, 1)
+;msgbox % jjobj.TotalCount
+  firstNav := jjobj.Data.LSJZList[1]
+  
+  ;msgbox % firstNav.DWJZ
+	return firstNav.DWJZ
 }
 
 opensetfile:
@@ -158,6 +184,19 @@ RF := LV_GetNext(0, "F")
 if RF
 	LV_GetText(R_Code, RF, 2)
 run https://www.baidu.com/s?wd=%R_Code%
+return
+
+openweb2:
+RF := LV_GetNext(0, "F")
+if RF
+	LV_GetText(R_Code, RF, 2)
+
+if (R_Code="000001") or (instr(R_Code, "6") = 1) or (instr(R_Code, "50") = 1) or (instr(R_Code, "51") = 1) or (instr(R_Code, "56") = 1) or (instr(R_Code, "58") = 1)  ; 股票和ETF
+		url := "https://summary.jrj.com.cn/stock/sh/" R_Code
+	else
+		url := "https://summary.jrj.com.cn/stock/sz/" R_Code
+
+run %url%
 return
 
 editrow:
@@ -208,9 +247,19 @@ Gui, 1:-Disabled
 settingobj["股票"][R_index] := R_Code "|" R_Name "|" R_Share "|" R_Price
 Tmp_Obj := Gupiao(R_Code)
 if !NewCode
-	LV_Modify(R_index, "", R_index, R_Code, R_Name, Tmp_Obj["现价"], Tmp_Obj["涨跌"], Tmp_Obj["涨幅"], Format("{:.2f}", R_Share * Tmp_Obj["涨跌"]), R_Share, R_Price, Format("{:.2f}", R_Share * R_Price), Format("{:.2f}", R_Share * Tmp_Obj["现价"] - R_Share * R_Price) " / " Format("{:.2f}", (R_Share * Tmp_Obj["现价"] - R_Share * R_Price) *100 / (R_Share * R_Price)))
+{
+  if R_Share
+    LV_Modify(R_index, "", R_index, R_Code, R_Name, Tmp_Obj["现价"], Tmp_Obj["涨跌"], Tmp_Obj["涨幅"], Format("{:.2f}", R_Share * Tmp_Obj["涨跌"]), R_Share, R_Price, Format("{:.2f}", R_Share * R_Price), Format("{:.2f}", R_Share * Tmp_Obj["现价"] - R_Share * R_Price) " / " Format("{:.2f}", (R_Share * Tmp_Obj["现价"] - R_Share * R_Price) *100 / (R_Share * R_Price)))
+  else
+    LV_Modify(R_index, "", R_index, R_Code, R_Name?R_Name:Tmp_Obj["名称"], Tmp_Obj["现价"], Tmp_Obj["涨跌"], Tmp_Obj["涨幅"])
+}
 else
-	LV_Add("", R_index, R_Code, R_Name, Tmp_Obj["现价"], Tmp_Obj["涨跌"], Tmp_Obj["涨幅"], Format("{:.2f}", R_Share * Tmp_Obj["涨跌"]), R_Share, R_Price, Format("{:.2f}", R_Share * R_Price), Format("{:.2f}", R_Share * Tmp_Obj["现价"] - R_Share * R_Price) " / " Format("{:.2f}", (R_Share * Tmp_Obj["现价"] - R_Share * R_Price) *100 / (R_Share * R_Price)))
+{
+  if R_Share
+    LV_Add("", R_index, R_Code, R_Name?R_Name:Tmp_Obj["名称"], Tmp_Obj["现价"], Tmp_Obj["涨跌"], Tmp_Obj["涨幅"], Format("{:.2f}", R_Share * Tmp_Obj["涨跌"]), R_Share, R_Price, Format("{:.2f}", R_Share * R_Price), Format("{:.2f}", R_Share * Tmp_Obj["现价"] - R_Share * R_Price) " / " Format("{:.2f}", (R_Share * Tmp_Obj["现价"] - R_Share * R_Price) *100 / (R_Share * R_Price)))
+  else
+		LV_Add("", R_index, R_Code, R_Name?R_Name:Tmp_Obj["名称"], Tmp_Obj["现价"], Tmp_Obj["涨跌"], Tmp_Obj["涨幅"])
+}
 obj2ini(settingobj, settingInifile)
 WinActivate, 股票当天行情 ahk_class AutoHotkeyGUI
 R_index := R_Code := R_Name := R_Share := R_Price := ""
@@ -227,7 +276,7 @@ searchcode:
 Gui, 2:Destroy
 Gui, 2:Default
 Gui, Add, Edit, x12 y5 w300 h80 vgpinfo,
-Gui, Add, Edit, x12 y90 w300 h25 vgpcode hwndHandle gEditjisaun,
+Gui, Add, Edit, x12 y90 w300 h25 vgpcode hwndHandle gEditjisaun
 Gui, Add, Button, x12 y120 w60 h30 g600, 600
 Gui, Add, Button, xp+60 yp w60 h30 g7, 7
 Gui, Add, Button, xp+60 yp w60 h30 g8, 8
@@ -249,6 +298,15 @@ Gui, Add, Button, xp+60 yp w60 h30 g000, 000
 Gui, Add, Button, xp+60 yp w60 h30 g0, 0
 Gui, Add, Button, xp+60 yp w60 h30 ggpjiage, 查询
 Gui, Add, Button, xp+60 yp w60 h30 g清除, 清空
+
+gui, add, GroupBox, x12 y+20 w320 h70, 基金净值查询
+Gui, Add, Text, x18 yp+17 w120 h30, 起始时间
+Gui, Add, Text, xp+130 yp w120 h30, 结束时间
+
+Gui, Add, Edit, x15 yp+30 w120  vstarttime, % A_YYYY "-" A_MM "-" ((A_DD-1)<10?"0" (A_DD-1):(A_DD-1))
+Gui, Add, Edit, xp+130 yp w120  vendtime, 
+
+Gui, Add, Button, xp+120 yp-35 w60 h30 gjjjiage, 查询
 
 Gui, Add, StatusBar, gSB vSB, Welcome!
 SB_SetParts(73)
@@ -284,6 +342,29 @@ if (StrLen(gpcode) >= 6)
   if (history = 10)
     history := 0
 }
+return
+
+jjjiage:
+Gui, 2:Default
+Gui, Submit, NoHide
+TmpStr:=""
+if InStr(gpcode, ";")
+{
+  Arr := StrSplit(gpcode, ";")
+  loop % Arr.length()
+  {
+    if Arr[A_Index]
+    {
+      if !endtime
+        endtime := starttime
+      TmpStr .= jijin(Arr[A_Index], starttime, endtime) ";"
+      sleep 50
+    }
+  }
+}
+else if gpcode
+  TmpStr .= jijin(gpcode, starttime, endtime)
+GuiControl, Text, gpInfo, % TmpStr
 return
 
 MoveRow_Up:

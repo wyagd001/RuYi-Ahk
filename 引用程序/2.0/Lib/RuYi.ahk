@@ -14,9 +14,9 @@
     return GetFullPathName(A_ScriptDir "\..\..\..\..\..")
 }
 
-GetFullPathName(path) {
-    cc := DllCall("GetFullPathName", "str", path, "uint", 0, "ptr", 0, "ptr", 0, "uint")
-    VarSetStrCapacity(&buf, cc*2)
-    DllCall("GetFullPathName", "str", path, "uint", cc, "str", buf, "ptr", 0, "uint")
-    return buf
+GetFullPathName(fpath) {
+    cc := DllCall("GetFullPathName", "str", fpath, "uint", 0, "ptr", 0, "ptr", 0, "uint")
+    buf := Buffer(cc * 2)
+    DllCall("GetFullPathName", "str", fpath, "uint", cc, "Ptr", buf, "ptr", 0, "uint")
+    return StrGet(buf)
 }

@@ -1,4 +1,6 @@
-﻿;|2.0|2023.07.01|1198
+﻿;|1.5|2023.07.01|1198
+#Include <Ruyi>
+A_RuYiDir := RuYi_GetRuYiDir()
 CandySel := A_Args[1]    ; 单个文件
 if !CandySel             ; 多个文件
 {
@@ -9,9 +11,9 @@ if !CandySel             ; 多个文件
 		exitapp
 }
 
-ATA_settingFile := A_ScriptDir "\..\..\配置文件\如一.ini"
-7z := (A_PtrSize = 8) ? (A_ScriptDir "\..\..\引用程序\x64\7z.exe") : (A_ScriptDir "\..\..\引用程序\x32\7z.exe")
-7zG := (A_PtrSize = 8) ? (A_ScriptDir "\..\..\引用程序\x64\7zG.exe") : (A_ScriptDir "\..\..\引用程序\x32\7zG.exe")
+ATA_settingFile := A_RuYiDir "\配置文件\如一.ini"
+7z := (A_PtrSize = 8) ? (A_RuYiDir "\引用程序\x64\7z.exe") : (A_RuYiDir "\引用程序\x32\7z.exe")
+7zG := (A_PtrSize = 8) ? (A_RuYiDir "\引用程序\x64\7zG.exe") : (A_RuYiDir "\引用程序\x32\7zG.exe")
 if !FileExist(7z) or !FileExist(7zG)
 {
 	IniRead, 7z, %ATA_settingFile%, 其他程序, 7z, %A_Space%  ; 使用7z命令行解压, 会有cmd窗口, 遇到需要覆盖时, 会在cmd询问

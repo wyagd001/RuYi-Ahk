@@ -1,11 +1,14 @@
-﻿;|3.0|2025.08.16|1239
+﻿;|1.6|2026.08.16|1239
+;更新历史
+;2026.08.16 新增 RemoteBuf 方法使用发送消息的方式来定位
 #Include <Ruyi>
-#Include <OpenedFolder> 
+#Include <OpenedFolder>
+A_RuYiDir := RuYi_GetRuYiDir()
 ; 这里只是展示 TV 定位函数
 ; 注意 64 位主程序对 64 位程序打开的对话框有效, 对 32 位程序打开的对话框无效
 ; 资源管理器需要取消勾选 查看→导航窗格→显示所有文件夹 和 展开到打的文件夹, 因为显示太多目录导致找不到相应的节点
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\e734.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\e734.ico"
 ;SetTitleMatchMode, Slow
 
 /*
@@ -35,12 +38,12 @@ if !Windy_CurWin_id
 WinGet, Windy_CurWin_Pid, PID, Ahk_ID %Windy_CurWin_id%
 if (ProcessGetBits(Windy_CurWin_Pid) = 86) && (A_ptrSize = 8)
 {
-	run %A_ScriptDir%\..\..\引用程序\AutoHotkeyU32.exe "%A_ScriptFullPath%" %Windy_CurWin_id%
+	run %A_RuYiDir%\引用程序\AutoHotkeyU32.exe "%A_ScriptFullPath%" %Windy_CurWin_id%
 	exitapp
 }
 if (ProcessGetBits(Windy_CurWin_Pid) = 64) && (A_ptrSize = 4)
 {
-	run %A_ScriptDir%\..\..\引用程序\AutoHotkeyU64.exe "%A_ScriptFullPath%" %Windy_CurWin_id%
+	run %A_RuYiDir%\引用程序\AutoHotkeyU64.exe "%A_ScriptFullPath%" %Windy_CurWin_id%
 	exitapp
 }
 sleep 50
@@ -67,10 +70,10 @@ if !hTreeView
 Gui DialogTv:Destroy
 Gui DialogTv:New
 Gui DialogTv:Default 
-Gui, Add, Picture, x0 y0 w24 h24 vhpic gDialogCandyMenu, %A_ScriptDir%\..\..\脚本图标\如意\e1ce.ico
+Gui, Add, Picture, x0 y0 w24 h24 vhpic gDialogCandyMenu, %A_RuYiDir%\脚本图标\如意\e1ce.ico
 Gui, Add, button, x+0 yp+0 w30 h25 gcurropenedpath, 当前
 Gui, Add, Edit, x+0 yp+0 w300 h25 vdpath
-Gui, Add, button, x+0 yp+0 w30 h25 Default gsetpath, Go!
+Gui, Add, button, x+0 yp+0 w30 h25 Default gSetAdrPath, Go!
 Gui, Add, button, x+0 yp+0 w30 h25 gDialogTvGuiEscape, X
 gui, show, % "x" . hX . " y" . ((hY>30)?(hy-30):(hy+30)) . " w410 h1"
 gui, -Caption -Border +AlwaysOnTop +Owner
@@ -82,9 +85,9 @@ Gui,DialogTv:Destroy
 exitapp
 
 DialogCandyMenu:
-IniMenuInifile := A_ScriptDir "\..\..\配置文件\外部脚本\Ini_收藏夹.ini"
+IniMenuInifile := A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹.ini"
 if !fileexist(IniMenuInifile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
 IniMenuobj := ini2obj(IniMenuInifile)
 Menu, 对话框收藏夹, DeleteAll
 Menu, 对话框收藏夹, add, 编辑配置文件, notepadopen
@@ -116,7 +119,7 @@ if (A_ThisMenu = "对话框收藏夹")
 else if (A_ThisMenu = "对话框收藏夹_子文件夹")
   dpath := GetStringIndex(IniMenuobj["对话框_子文件夹"][A_ThisMenuItemPos], 1)
 ;msgbox % dpath
-gosub Cando_Dialogsetpath
+gosub Cando_DialogsetFavpath
 return
 
 curropenedpath:
@@ -138,32 +141,64 @@ ControlSend, edit1, {Enter}, Ahk_ID %Windy_CurWin_id%
 ControlSend, , {Enter}, Ahk_ID %Windy_CurWin_id%
 return
 
-setpath:
+SetAdrPath:
 Gui DialogTv: Default 
 Gui, Submit, NoHide
-hdrive := SubStr(dpath, 1, 2)
-If WinExist("ahk_class #32770")
+WinActivate, Ahk_ID %Windy_CurWin_id%
+If WinActive("ahk_class #32770")
 {
+  odpath := dpath
+  hdrive := SubStr(dpath, 1, 2)
   if !InStr(dpath, "桌面\")
     dpath := PathToPerson(dpath)
 
   if (A_OSVersion = "WIN_7")
     TVPath_Set(hTreeView, (hdialogedit?"计算机\":instr(dpath, "桌面")?"":"桌面\计算机\") dpath, outMatchPath,,,10)
   else ; 适配 Win10
-    TVPath_Set(hTreeView, (hdialogedit?"此电脑\":"桌面\此电脑\") dpath, outMatchPath,,,20)
-
+    err := TVPath_Set(hTreeView, (hdialogedit?"此电脑\":"桌面\此电脑\") dpath, outMatchPath,,,20)
+  CF_tooltip("方法1定位路径成功! ", 3000)
+  ;msgbox % err "`n" hdialogedit  "`n" outMatchPath
+  if !outMatchPath
+  {
+    ; ② 打开远程缓冲（分配 512 字节足够放路径）
+    H := ""
+    RemoteBuf_Open(H, Windy_CurWin_id, 512)
+    err := RemoteBuf_Open(H, Windy_CurWin_id, 512)
+    if err 
+    { 
+      MsgBox % err "`nLastError=" A_LastError
+      return 
+    }
+    ; ③ 在本地构造 UTF-16 路径串，写入远程缓冲
+    VarSetCapacity(buf, 512, 0)
+    StrPut(odpath, &buf, 256, "UTF-16")      ; AHK v1: 4参形式，写UTF-16到本地缓冲
+    err := RemoteBuf_Write(H, buf, (StrLen(path)+1)*2)
+    if err = 0 
+    { 
+      MsgBox 写入失败
+      RemoteBuf_Close(H)
+      return 
+    }
+    ; ④ 取远程地址，发 BFFM_SETSELECTIONW (0x0467)，wParam=1
+    pRemoteAddr := NumGet(H, 2*A_PtrSize)
+    SendMessage, 0x0467, 1, %pRemoteAddr%, , ahk_id %Windy_CurWin_id%
+    ; ⑤ 关闭
+    RemoteBuf_Close(H)
+    CF_tooltip("方法2定位路径成功! ", 3000)
+  }
   ControlFocus, , ahk_id %hTreeView%
   if hdialogedit
     ControlSend, , {Enter}, ahk_id %hTreeView%
   ;msgbox % hdialogedit "`n" (hdialogedit=0?"桌面\此电脑\":"此电脑\") dpath
 }
-If WinExist("ahk_class RegEdit_RegEdit")
+If WinActive("ahk_class RegEdit_RegEdit")
 {
 	TVPath_Set(hTreeView, "计算机\" dpath, outMatchPath)
+  ;msgbox % "计算机\" dpath " - " outMatchPath
 }
 return
 
-Cando_Dialogsetpath:
+Cando_DialogsetFavpath:
 ControlGet, CTreeView, Hwnd,, SysTreeView321, ahk_id %Windy_CurWin_id%
 if (CTreeView != hTreeView)
 {
@@ -182,16 +217,50 @@ If WinExist("ahk_class #32770")
 	dpath := StrReplace(dpath, "\Documents and Settings", "\用户")
   msgbox % dpath " - " hTreeView
 */
-
+  odpath := dpath
 	dpath := PathToPerson(dpath)
+  ; 本地磁盘 (D:)\Program Files
   ;msgbox % dpath " - " hTreeView
   ;msgbox % (hdialogedit=0?"此电脑\":instr(dpath, "桌面")?"":"桌面\此电脑\") "`n" hdialogedit
   if (A_OSVersion = "WIN_7")
     TVPath_Set(hTreeView, (hdialogedit?"计算机\":instr(dpath, "桌面")?"":"桌面\计算机\") dpath, outMatchPath,,,10)
   else ; 适配 Win10
   {
-    TVPath_Set(hTreeView, (hdialogedit=0?"桌面\此电脑\":"此电脑\") dpath, outMatchPath,,,30)
+    ;if Instr(A_OSVersion, "10.0.1")
+      TVPath_Set(hTreeView, (hdialogedit=0?"桌面\此电脑\":"此电脑\") dpath, outMatchPath,,,30)
+    CF_tooltip("方法1定位路径成功! ", 3000)
+    ;else
+    ;  TVPath_Set(hTreeView, "桌面\此电脑\" dpath, outMatchPath,,,30)
     ;msgbox % dpath
+  }
+
+  if !outMatchPath
+  {
+    ; ② 打开远程缓冲（分配 512 字节足够放路径）
+    H := ""
+    RemoteBuf_Open(H, Windy_CurWin_id, 512)
+    err := RemoteBuf_Open(H, Windy_CurWin_id, 512)
+    if err 
+    { 
+      MsgBox % err "`nLastError=" A_LastError
+      return 
+    }
+    ; ③ 在本地构造 UTF-16 路径串，写入远程缓冲
+    VarSetCapacity(buf, 512, 0)
+    StrPut(odpath, &buf, 256, "UTF-16")      ; AHK v1: 4参形式，写UTF-16到本地缓冲
+    err := RemoteBuf_Write(H, buf, (StrLen(path)+1)*2)
+    if err = 0 
+    { 
+      MsgBox 写入失败
+      RemoteBuf_Close(H)
+      return 
+    }
+    ; ④ 取远程地址，发 BFFM_SETSELECTIONW (0x0467)，wParam=1
+    pRemoteAddr := NumGet(H, 2*A_PtrSize)
+    SendMessage, 0x0467, 1, %pRemoteAddr%, , ahk_id %Windy_CurWin_id%
+    ; ⑤ 关闭
+    RemoteBuf_Close(H)
+    CF_tooltip("方法2定位路径成功! ", 3000)
   }
   ControlFocus, , ahk_id %hTreeView%
   if hdialogedit
@@ -256,7 +325,6 @@ if Windy_CurWin_id
   ControlGet, hTreeView, Hwnd,, SysTreeView321, ahk_id %Windy_CurWin_id%
   ControlGetText, url, Edit2, ahk_id %Windy_CurWin_id%
   ControlGetText, url2, ToolbarWindow323, ahk_id %Windy_CurWin_id%
-  
 }
 else
 {
@@ -269,6 +337,8 @@ addTarget := substr(url2, 5)
 if !addTarget   ; 目录选择
 {
   ret := TVPath_Get(hTreeView, addTarget)
+  ;msgbox % "ret: " ret " - " addTarget
+  ;桌面\此电脑\本地磁盘 (C:)\Program Files\NetSpeedMonitor
   if (ret != "")  ; 成功
     return
 }
@@ -331,7 +401,7 @@ Gui addtoDialog: Destroy
 return
 
 notepadopen:
-if fileexist( np2 := A_ScriptDir "\..\..\引用程序\x32\Notepad2.exe")
+if fileexist( np2 := A_RuYiDir "\引用程序\x32\Notepad2.exe")
   run "%np2%" "%IniMenuInifile%"
 return
 
@@ -456,6 +526,52 @@ show_obj(obj, menu_name := ""){
 		menu, % menu_name, show
 	return
 }
+
+; ========== RemoteBuf 库（原样保留） ==========
+RemoteBuf_Open(ByRef H, hwnd, size) {
+    static MEM_COMMIT=0x1000, PAGE_READWRITE=4
+    WinGet, pid, PID, ahk_id %hwnd%
+    hProc := DllCall("OpenProcess", "uint", 0x38, "int", 0, "uint", pid)
+    if (!hProc) {
+      return A_ThisFunc "> 无法打开进程 (" A_LastError ")"
+    }
+    bufAdr := DllCall("VirtualAllocEx", "ptr", hProc, "ptr", 0, "ptr", size, "uint", MEM_COMMIT, "uint", PAGE_READWRITE)
+    if (!bufAdr) {
+      DllCall("CloseHandle", "ptr", hProc)
+      return A_ThisFunc "> 无法分配内存 (" A_LastError ")"
+    }
+    VarSetCapacity(H, 3*A_PtrSize, 0)
+    NumPut(hProc, H, 0)
+    NumPut(size,  H, A_PtrSize)
+    NumPut(bufAdr,H, 2*A_PtrSize)
+}
+
+RemoteBuf_Close(ByRef H) {
+    static MEM_RELEASE = 0x8000
+    handle := NumGet(H, 0)
+    if (!handle) {
+      return A_ThisFunc "> 无效远程缓冲区句柄"
+    }
+    adr := NumGet(H, 2*A_PtrSize)
+    r := DllCall("VirtualFreeEx", "ptr", handle, "ptr", adr, "ptr", 0, "uint", MEM_RELEASE)
+    if (!r) {
+      return A_ThisFunc "> 释放内存失败 (" A_LastError ")"
+    }
+    DllCall("CloseHandle", "uint", handle)
+    VarSetCapacity(H, 0)
+}
+
+RemoteBuf_Write(ByRef H, ByRef pLocal, pSize, pOffset=0) {
+    handle:= NumGet(H, 0), size:=NumGet(H, A_PtrSize), adr:=NumGet(H,2*A_PtrSize)
+    if (!handle) {
+        return A_ThisFunc "> 无效远程缓冲区句柄"
+    }
+    if (pOffset >= size) {
+        return A_ThisFunc "> Offset偏移超出缓冲区大小"
+    }
+    return DllCall("WriteProcessMemory", "ptr", handle, "ptr", adr+pOffset, "ptr", &pLocal, "ptr", pSize, "ptr", 0)
+}
+
 
 ; 注册表打开时跳转到相应条目 主窗口\OpenButton.ahk
 ; 复制注册表相应条目路径  注册表.ahk
@@ -702,6 +818,7 @@ TVPath_Set(hTreeView, inPath, ByRef outMatchPath,  EscapeChar="", Delimiter="\",
 		hSelItem:=errorlevel
 
 		htext := TVPath_GetText(hTreeView, hSelItem)
+    ; htext 根目录 桌面
 		;msgbox % htext
 		CF_tooltip(htext, 2000)
 		;if (htext = "收藏夹") || (htext = "快速访问") ; 资源管理器 首个节点为收藏夹
@@ -714,6 +831,7 @@ TVPath_Set(hTreeView, inPath, ByRef outMatchPath,  EscapeChar="", Delimiter="\",
 				if (htext="计算机") || (htext="此电脑")  ; 找到 计算机 节点为止
 				{
 					CF_tooltip("找到了根目录: " htext, 3000)
+          inPath := StrReplace(inPath, "桌面\", "")  ; 找到桌面\此电脑  跳过桌面这一层
 					break
 				}
 			}
@@ -865,7 +983,7 @@ __dummySetPathToTreeView(hProcess, hTreeView, hItem, RestPath, ByRef tvitem, ByR
 				{
 					szText := StrGet(&szTextByte, cchTextMax, DllTextEncode)
 					VarSetCapacity(szText, -1)
-					;msgbox % szText
+					;msgbox % szText "`n" FindText
 					if (MatchCount=A_Index)
 						Matches:=True
 					else if FuncName!=

@@ -1,9 +1,19 @@
-﻿;|2.0|2023.07.01|1098
+﻿;|1.0|2026.07.01|1098
+;更新记录
+;2026.07.01 新增编辑和删除文件的方式和按钮
 #Include <File_GetEncoding>
 #Include <OpenedFolder>
 #SingleInstance force
+A_RuYiDir := RuYi_GetRuYiDir()
+IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+if InStr(notepad2, "%A_ScriptDir%")
+{
+	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
+}
+
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\f5a9.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\f5a9.ico"
+
 CandySel := A_Args[1]
 textfile2 := A_Args[2]
 OnMessage(0x4a, "Receive_WM_COPYDATA")
@@ -99,17 +109,19 @@ else
 	Menu, ContextMenu, Add
 	Menu, ContextMenu, Add, 全选, RichEdit_SelAll
 	twidth := 600, bwidth := 150, opts := "x5 y30 r40 0x100000 gMessageHandler"
-	Gui, Add,text ,,%textfile1%
-	Gui, Add,text, x610 yp w600 vtextfile2, 
+	Gui, Add,text , geditfile1,%textfile1%
+	Gui, Add,text, x610 yp w600 vtextfile2 geditfile2, 
 	t1 := new RichEdit(66, opts " w" twidth)
 	t2 := new RichEdit(66, opts " w" twidth " xp" twidth)
 	t1.SetEventMask(["SELCHANGE"])   ; 监控控件消息
 	t2.SetEventMask(["SELCHANGE"])
-	Gui, Add, Button, Default w%bwidth% x520 gcompare, 比较/更新
+	Gui, Add, Button, x20 w80 gdeltextfile1, 删除文件
+	Gui, Add, Button, Default w%bwidth% x520 yp gcompare, 比较/更新
 	Gui, Add,text, x700 yp+10 h25,模式：
 	Gui, Add, Radio, x740 yp-8 h25 gsub_compmode Group vcompmode,字
 	Gui, Add, Radio, x790 yp h25 gsub_compmode, 连字
 	Gui, Add, Radio, x860 yp h25 gsub_compmode Checked,行
+  Gui, Add, Button, x1100 yp w80 gdeltextfile2, 删除文件
 	Gui, Add, Statusbar
 	SB_SetParts(610)
 	gui show,, 文本比较
@@ -494,6 +506,25 @@ ZTrim( N := "" )
 Return ( V0 = "-" ? "-" : ""   )  ( V1 = "" ? 0 : V1 )   ( V2 <> "" ? "." V2 : "" )
 }
 
+deltextfile1:
+if textfile1 && Fileexist(textfile1)
+	CF_FileRecycle(textfile1, 1)
+return
+
+editfile1:
+if textfile1 && Fileexist(textfile1)
+  run "%notepad2%" "%textfile1%"
+return
+
+deltextfile2:
+if textfile2 && Fileexist(textfile2)
+	CF_FileRecycle(textfile2, 1)
+return
+
+editfile2:
+if textfile2 && Fileexist(textfile2)
+  run "%notepad2%" "%textfile2%"
+return
 ; ======================================================================================================================
 ; Scriptname:     Class_RichEdit.ahk
 ; Namespace:      RichEdit

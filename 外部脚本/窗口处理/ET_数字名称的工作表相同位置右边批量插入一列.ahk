@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1318
+﻿;|1.9|2023.07.01|1318
 #SingleInstance force
 Windo_ET_PasteAll:
 Application := ComObjActive("ket.Application")

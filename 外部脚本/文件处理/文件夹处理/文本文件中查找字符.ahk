@@ -1,4 +1,4 @@
-﻿;|3.0|2025.09.06|1096
+﻿;|1.0|2025.09.11|1096
 #Include <Ruyi>
 #Include <File_GetEncoding>
 ; Script Information ===========================================================
@@ -81,9 +81,10 @@ ControlHandler:
               StringReplace, MatchRead, MatchRead, % EditString, % EditString, UseErrorLevel
               IfEqual, ErrorLevel, 0, Continue
             }
-            LV_Add("", (VarCount != "") ? VarCount : ErrorLevel, A_LoopFileFullPath)
+            LV_Add("", (VarCount != "") ? VarCount : ErrorLevel, A_LoopFileName, A_LoopFileFullPath)
             LV_ModifyCol(1, "AutoHdr")
             LV_ModifyCol(2, "AutoHdr")
+            LV_ModifyCol(3, "AutoHdr")
             SB_SetText("`t`t搜索 " A_Index . " 个文件, (" LV_GetCount() "个匹配)", 2)
         }
         LV_ModifyCol(1, "Logical")
@@ -101,7 +102,7 @@ ControlHandler:
 return
 
 OpenFileFullPath:
-LV_GetText(FileFullPath, LV_GetNext("F"), 2)
+LV_GetText(FileFullPath, LV_GetNext("F"), 3)
 If Fileexist(FileFullPath)
 	CF_OpenFolder(FileFullPath)
 else
@@ -109,7 +110,7 @@ else
 Return
 
 OpenFile:
-LV_GetText(FileFullPath, LV_GetNext("F"), 2)
+LV_GetText(FileFullPath, LV_GetNext("F"), 3)
 If Fileexist(FileFullPath)
 {
 	if instr(notepad2, "notepad2.exe")
@@ -163,13 +164,22 @@ if (rn = 0)
 	return
 if (A_GuiEvent = "DoubleClick")
 {
-	LV_GetText(C2, a_eventinfo, 2)
+	LV_GetText(C2, a_eventinfo, 3)
 	SplitPath, c2,,, ext,
 	if Ext in %Extensions%
 	{
 		try
 		run, "%notepad2%" "%c2%"
 	}
+}
+if (A_GuiEvent = "K")  ; 当 ListView 拥有焦点时用户按下了一个键
+{
+	RF := LV_GetNext("F")
+  if (A_EventInfo = 32)   ; 空格
+  {
+    LV_GetText(File_Path, RF, 3)
+    ExecSendToRuyi(File_Path, , 1070)
+  }
 }
 return
 
@@ -184,34 +194,34 @@ return
 OnLoad()
 {
   Global ; Assume-global mode
-  run_iniFile = %A_ScriptDir%\..\..\..\配置文件\外部脚本\文件处理\文件夹处理\文本文件中查找字符.ini
+  A_RuYiDir := RuYi_GetRuYiDir()
+  run_iniFile = %A_RuYiDir%\配置文件\外部脚本\文件处理\文件夹处理\文本文件中查找字符.ini
   if !fileexist(run_iniFile)
   {
-    FileCreateDir, %A_ScriptDir%\..\..\..\配置文件\外部脚本\文件处理\文件夹处理
+    FileCreateDir, %A_RuYiDir%\配置文件\外部脚本\文件处理\文件夹处理
     fileappend,, %run_iniFile%
     ;msgbox % ErrorLevel " - " A_LastError 
-    IniWrite, *.*|*.htm|*.ahk|*.txt|*.md, %run_iniFile%, 文件中查找字符, 固定类型
+    IniWrite, *.*|*.htm|*.ahk|*.txt|*.md|*.py, %run_iniFile%, 文件中查找字符, 固定类型
     IniWrite, *.*, %run_iniFile%, 文件中查找字符, 类型
   }
   Static Init := OnLoad() ; Call function
 	Menu, Tray, UseErrorLevel
-	Menu, Tray, Icon, % A_ScriptDir "\..\..\..\脚本图标\如意\ede4.ico"
+	Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\ede4.ico"
   EditDir = %1%
+  ;msgbox % EditDir
   if !EditDir
     IniRead, EditDir, %run_iniFile%, 文件中查找字符, 路径, %A_Space%
   IniRead, SEditDir, %run_iniFile%, 文件中查找字符, 固定查找目录, %A_Space%
   IniRead, EditType, %run_iniFile%, 文件中查找字符, 类型, %A_Space%
   IniRead, SEditType, %run_iniFile%, 文件中查找字符, 固定类型, %A_Space%
   IniRead, EditString, %run_iniFile%, 文件中查找字符, 字符, %A_Space%
-  IniRead, notepad2, %A_ScriptDir%\..\..\..\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+  IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
   if InStr(notepad2, "%A_ScriptDir%")
-	{
-		RY_Dir := Deref("%A_ScriptDir%")
-		RY_Dir := SubStr(RY_Dir, 1, InStr(RY_Dir, "\", 0, 0, 3) - 1)
- 		notepad2 := StrReplace(notepad2, "%A_ScriptDir%", RY_Dir)
-		notepad2 := FileExist(notepad2) ? notepad2 : "notepad.exe"
- 		;msgbox % notepad2
-	}
+  {
+    notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
+  }
+	notepad2 := FileExist(notepad2) ? notepad2 : "notepad.exe"
+ 	;msgbox % notepad2
   SearchStop := 0
 }
 
@@ -249,14 +259,14 @@ GuiCreate() {
     Gui, Add, ComBoBox, y+10 w460 vEditType, % EditTypeList
     Gui, Add, Text, xs y+20 w460 BackgroundTrans, 字符:
     Gui, Add, Edit, y+10 w460 vEditString, % EditString
-    GuiControl, choose, EditDir, % EditDir
+    GuiControl, Text, EditDir, % EditDir
     GuiControl, choose, EditType, % EditType
     Gui, Add, CheckBox, xs y+10 h20 vfullword, 全字符匹配(单词边界)
     Gui, Add, CheckBox, x+10 yp h20 vRerex, 正则表达式
     Gui, Add, CheckBox, x+10 yp h20 Checked vRecurse, 递归子文件夹
 
     ;Gui, Tab, 2
-    Gui, Add, ListView, w460 r10 xs yp+30 vListView Grid +altsubmit vLV1 gLV1x, 找到次数|文件路径
+    Gui, Add, ListView, w460 r10 xs yp+30 vListView Grid +altsubmit vLV1 gLV1x, 找到次数|文件名称|文件路径
 
     Gui, Tab
     Gui, Add, Button, w80 h24 default vButtonSearch gControlHandler, 搜索   

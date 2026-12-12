@@ -1,4 +1,4 @@
-﻿;|2.9|2025.01.07|1070,1423
+﻿;|1.3|2025.09.17|1070,1423
 #SingleInstance force
 #Include <Ruyi>
 #Include <File_GetEncoding>
@@ -2202,4 +2202,12 @@ GetFocusedControl()
    }
    focusedHwnd := NumGet(guiThreadInfo,8+A_PtrSize, "Ptr") ;focusedHwnd := *(addr + 12) + (*(addr + 13) << 8) +  (*(addr + 14) << 16) + (*(addr + 15) << 24)
    Return focusedHwnd
+}
+
+PathU(Filename) { ;  PathU v0.91 by SKAN on D35E/D68M @ tiny.cc/pathu
+Local OutFile
+  VarSetCapacity(OutFile, 520)
+  DllCall("Kernel32\GetFullPathNameW", "WStr",Filename, "UInt",260, "Str",OutFile, "Ptr",0)
+  DllCall("Shell32\PathYetAnotherMakeUniqueName", "Str",OutFile, "Str",Outfile, "Ptr",0, "Ptr",0)
+Return A_IsUnicode ? OutFile : StrGet(&OutFile, "UTF-16")
 }

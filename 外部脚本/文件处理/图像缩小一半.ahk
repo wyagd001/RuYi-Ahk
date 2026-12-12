@@ -1,4 +1,4 @@
-﻿;|2.4|2023.09.17|1104,1484,1485
+﻿;|1.0|2023.09.17|1104,1484,1485
 #SingleInstance force
 CandySel := A_Args[1]
 CandySel2 := A_Args[2]

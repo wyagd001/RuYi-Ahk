@@ -1,4 +1,4 @@
-﻿;|2.6|2024.5.9|1093
+﻿;|1.0|2026.10.18|1093
   ;
   ; AutoHotkey Version:  1.1 (modified version)
   ; Language:       English
@@ -15,18 +15,17 @@
 #Include <Ruyi>
 #SingleInstance ignore
 #NoEnv  ; Recommended for performance and compatibility with future AutoHotkey releases.
+A_RuYiDir := RuYi_GetRuYiDir()
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\..\脚本图标\如意\e8a3.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\e8a3.ico"
 CandySel :=  A_Args[1]
 SendMode Input  ; Recommended for new scripts due to its superior speed and reliability.
 SetWorkingDir %A_ScriptDir%  ; Ensures a consistent starting directory.
 SetBatchLines, -1   ; Never sleep
-IniRead, notepad2, %A_ScriptDir%\..\..\..\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
 if InStr(notepad2, "%A_ScriptDir%")
 {
-	RY_Dir := Deref("%A_ScriptDir%")
-	RY_Dir := SubStr(RY_Dir, 1, InStr(RY_Dir, "\", 0, 0, 3) - 1)
-	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", RY_Dir)
+	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
 }
 
   WM_NOTIFY               := 0x004E
@@ -90,7 +89,7 @@ if InStr(notepad2, "%A_ScriptDir%")
   ListView_SetItemCount(g_hMyListView, g_nMatchCount)
 
   Gui, Add, Edit, vEditSearchString gOnChangeSearchString,
-
+  Gui, Add, StatusBar, , 第1个或第2个字母为 - 代表排除，或为 \ 表示匹配文件夹路径文本（否则只匹配文件名），为 @ 表示仅搜索文件夹
   Gui, Show, , %g_strTitle% [0 of 0]
 
   OnMessage(WM_NOTIFY, "OnNotify")
@@ -116,8 +115,8 @@ if InStr(notepad2, "%A_ScriptDir%")
       if A_EventInfo = 1  ; The window has been minimized.  No action needed.
           return
       ; Otherwise, the window has been resized or maximized. Resize the ListView to match.
-      GuiControl, Move, MyListView, % "W" . (A_GuiWidth - 20) . " H" . (A_GuiHeight - 70)
-      GuiControl, Move, EditSearchString, % "W" . (A_GuiWidth - 20) . " Y" . (A_GuiHeight - 30)
+      GuiControl, Move, MyListView, % "W" . (A_GuiWidth - 20) . " H" . (A_GuiHeight - 90)
+      GuiControl, Move, EditSearchString, % "W" . (A_GuiWidth - 20) . " Y" . (A_GuiHeight - 50)
   return
 
 dLoadFolder:
@@ -193,6 +192,7 @@ dLoadFolder:
              {
                   strName := g_arrResult%A_Index%_NameAnsi
                   strFolder := g_arrResult%A_Index%_FolderAnsi
+                  ;strPath := g_arrResult%A_Index%_PathAnsi
                   bMatch := true
                   Loop %arrSearchPatterns0%
                  {
@@ -221,7 +221,7 @@ dLoadFolder:
 
       LV_ModifyCol()  ; Auto-size each column to fit its contents.
       LV_ModifyCol(4,60) 
-     LV_ModifyCol(5,60)
+      LV_ModifyCol(5,60)
       GuiControl, +Redraw, MyListView  ; Re-enable redrawing (it was disabled above).
 
 
@@ -241,15 +241,27 @@ dLoadFolder:
       chChar2         := SubStr(strSubPattern, 2, 1)
       bIsExclude      := chChar1 == "-" || chChar2 == "-"
       bIsInFolder     := chChar1 == "\" || chChar2 == "\"
-
-      strSubPattern := RegExReplace(strSubPattern, "S)^[-\\]+")
+      bIsInOnlyFolder := chChar1 == "@" || chChar2 == "@"
+      ;SplitPath, strPath, , strFolder
+;msgbox % bIsInPath "`n" strPath "`n" strFolder
+      strSubPattern := RegExReplace(strSubPattern, "S)^[-\\@]+")
       If (strSubPattern = "")
           return true
      /*
       StringReplace, strSubPattern, strSubPattern, -
       StringReplace, strSubPattern, strSubPattern, \
       */
-      strSearchText   := bIsInFolder ? strFolder : strFileName
+      if bIsInOnlyFolder
+      {
+        If (CF_IsFolder(strFolder "\" strFileName))
+        {
+          strSearchText   := strFileName
+        }
+        else
+          return false
+      }
+      else
+        strSearchText   := bIsInFolder ? strFolder : strFileName
       bMatch          := InStr(strSearchText, strSubPattern)
       if (bIsExclude)
           bMatch := !bMatch
@@ -410,7 +422,7 @@ OnGetDispInfo(pnmv)
       VarSetCapacity(sfi, sfi_size)
 
       ; Gather a list of file names from the folder
-      Loop %strFolder%\*.*, 0, %bRecursive%
+      Loop %strFolder%\*.*, 1, %bRecursive%
     {
           ;MsgBox %A_LoopFileName%
 
@@ -437,12 +449,14 @@ OnGetDispInfo(pnmv)
 		StrPutVar(A_LoopFileName, %arrResultName%%nIndex%_Name, "UTF-16")
 		StrPutVar(A_LoopFileExt, %arrResultName%%nIndex%_Ext, "UTF-16")
 		StrPutVar(A_LoopFileDir, %arrResultName%%nIndex%_Folder, "UTF-16")
+    ;StrPutVar(A_LoopFileDir, %arrResultName%%nIndex%_Folder, "UTF-16")
 		StrPutVar(FileTimeModified, %arrResultName%%nIndex%_Modified, "UTF-16")
 		StrPutVar(Ceil(A_LoopFileSize / 1024), %arrResultName%%nIndex%_SizeKB, "UTF-16")
 
           ; We need this for pattern matching
           %arrResultName%%nIndex%_NameAnsi := A_LoopFileName
           %arrResultName%%nIndex%_FolderAnsi := A_LoopFileDir
+          ;%arrResultName%%nIndex%_PathAnsi := A_LoopFilePath
 
           ++nIndex
           ++nTotalFiles

@@ -1,22 +1,21 @@
-﻿;|2.9|2025.01.07|1225
+﻿;|1.6|2025.09.11|1225
 #Include <Ruyi>
 #SingleInstance force
 #InputLevel 10   ; 优先级设置比如意中的高, 按下相同热键后先触发脚本自身的
+A_RuYiDir := RuYi_GetRuYiDir()
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\..\脚本图标\如意\e8a3.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\e8a3.ico"
 
-dbpath := A_ScriptDir "\..\..\..\配置文件\folder.db"
-IniRead, notepad2, %A_ScriptDir%\..\..\..\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+dbpath := A_RuYiDir "\配置文件\folder.db"
+IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
 if InStr(notepad2, "%A_ScriptDir%")
 {
-	RY_Dir := Deref("%A_ScriptDir%")
-	RY_Dir := SubStr(RY_Dir, 1, InStr(RY_Dir, "\", 0, 0, 3) - 1)
-	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", RY_Dir)
+	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
 }
 
-peizhiinifile := A_ScriptDir "\..\..\..\配置文件\外部脚本\文件处理\文件夹处理\数据库_文件库中搜索文件.ini"
+peizhiinifile := A_RuYiDir "\配置文件\外部脚本\文件处理\文件夹处理\数据库_文件库中搜索文件.ini"
 if !fileexist(peizhiinifile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\文件处理\文件夹处理\数据库_文件库中搜索文件_默认配置.ini", % peizhiinifile
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\文件处理\文件夹处理\数据库_文件库中搜索文件_默认配置.ini", % peizhiinifile
 
 IniRead, flibfolder1, % peizhiinifile, 文件库, 文件库文件夹一, G:\Music
 IniRead, flibfolder2, % peizhiinifile, 文件库, 文件库文件夹二, G:\资料\脚本收集
@@ -434,7 +433,21 @@ Return ( V0 = "-" ? "-" : ""   )  ( V1 = "" ? 0 : V1 )   ( V2 <> "" ? "." V2 : "
 
 updatesb:
 Gui Submit, nohide
-if (A_GuiEvent = "K")
+if (A_GuiEvent = "K")  ; 当 ListView 拥有焦点时用户按下了一个键
+{
+	RF := LV_GetNext("F")
+	if RF
+	{
+		LV_GetText(File_Name, RF, 1)
+		LV_GetText(File_SizeHM, RF, 6)
+	}
+  if (A_EventInfo = 32)   ; 空格
+  {
+    LV_GetText(File_Path, RF, 2)
+    ExecSendToRuyi(File_Path, , 1070)
+  }
+}
+if (A_GuiEvent = "Normal")  ; 左键单击
 {
 	RF := LV_GetNext("F")
 	if RF
@@ -443,14 +456,12 @@ if (A_GuiEvent = "K")
 		LV_GetText(File_SizeHM, RF, 6)
 	}
 }
-if (A_GuiEvent = "Normal")
+if (A_GuiEvent = "DoubleClick")  ; 双击
 {
-	RF := LV_GetNext("F")
-	if RF
-	{
-		LV_GetText(File_Name, RF, 1)
-		LV_GetText(File_SizeHM, RF, 6)
-	}
+	LV_GetText(File_Path, a_eventinfo, 2)
+	try
+		run, "%File_Path%"
+
 }
 SB_SetText(File_Name " " File_SizeHM)
 return

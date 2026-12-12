@@ -1,4 +1,4 @@
-﻿;|2.7|2024.08.26|1005
+﻿;|1.0|2024.08.26|1005
 ; 来源网址: http://thinkai.net/page/16   已修改
 #SingleInstance force
 Menu, Tray, UseErrorLevel
@@ -179,7 +179,7 @@ Array := StrSplit(iicon, ",")
 	}
 	else
 		Icon_index := Array[2] + 1
-GuiControl,, sico, % Array[1] ? "*Icon" Icon_index " " Array[1] : "*Icon0" " " iicon
+GuiControl,, sico, % Array[1] ? "*Icon" Icon_index " *w48 *h-1 " Array[1] : "*Icon0" " *w48 *h-1 " iicon
 return
 
 help:

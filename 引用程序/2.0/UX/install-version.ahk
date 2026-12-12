@@ -4,6 +4,7 @@
 #requires AutoHotkey v2.0
 
 #include install.ahk
+#include inc\ZipExtract.ahk
 
 A_ScriptName := "AutoHotkey"
 
@@ -14,7 +15,7 @@ InstallAutoHotkey(version) {
         if IsSet(extra)
             message .= "`n`nSpecifically: " SubStr(extra, 1, 100)
         MsgBox message,, "Iconx"
-        ExitApp
+        ExitApp 1
     }
     
     ; Determine base version, for download directory
@@ -74,10 +75,17 @@ InstallAutoHotkey(version) {
         TrayTip "Installing AutoHotkey v" version, "AutoHotkey"
         inst.SourceDir := tempDir '\v' version
         try
-            DirCopy tempDir '\' zipName, inst.SourceDir, true
-        catch
-            abort "Extraction failed."
-        finally
+            ZipExtract tempDir '\' zipName, inst.SourceDir
+        catch {
+            abort FileExist(tempDir '\' zipName) ? "
+            (
+            Automatic installation of additional AutoHotkey versions requires one of the following:
+                - Windows compressed folder support enabled.
+                - PowerShell 5.0 or later installed and enabled.
+            
+            We tried both and both failed.
+            )" : zipName " went missing before it could be extracted."
+        } finally
         try
             FileDelete zipName
         catch
@@ -90,7 +98,10 @@ InstallAutoHotkey(version) {
             if VerCompare(localUX.Version, version) < 0
                 && FileExist(inst.SourceDir '\UX\install.ahk')
                 && FileExist(inst.SourceDir '\AutoHotkey32.exe') {
-                Run Format('"{1}\AutoHotkey32.exe" UX\install.ahk /to "{2}"', inst.SourceDir, inst.InstallDir), inst.SourceDir
+                ; Launch install, exit to avoid conflict, use cmd to delete tempDir
+                Run Format('"{3}" /c ""{1}\AutoHotkey32.exe" "{1}\UX\install.ahk" /to "{2}" & '
+                    . 'rmdir /s /q "{4}\v{5}" & rmdir "{4}""'
+                    , inst.SourceDir, inst.InstallDir, A_ComSpec, tempDir, version), inst.InstallDir, "Hide"
                 ExitApp
             }
             else

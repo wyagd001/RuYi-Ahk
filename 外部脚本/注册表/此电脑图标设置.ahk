@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1001
+﻿;|1.0|2023.07.01|1001
 Menu, Tray, UseErrorLevel
 Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\e703.ico"
 global A_icon := Object("视频", "{f86fa3ab-70d2-4fc7-9c99-fcbf05467f3a}", "图片", "{24ad3ad4-a569-4530-98e1-ab02f9417aa8}", "文档", "{d3162b92-9365-467a-956b-92703aca08af}", "下载", "{088e3905-0323-4b02-9826-5d99428e115f}", "音乐", "{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}", "桌面", "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "3D", "{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}")

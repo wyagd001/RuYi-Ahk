@@ -1,4 +1,4 @@
-﻿;|2.5|2024.02.04|1440
+﻿;|2.3|2024.02.04|1440
 ; Win 7 注册表中没有该键值
 ;SID := CF_RegRead("HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI", "LastLoggedOnUserSID")
 RegExMatch(RunCMD("Whoami /user"), "\sS-.*$", SID)

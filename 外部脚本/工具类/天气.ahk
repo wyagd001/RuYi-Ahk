@@ -1,8 +1,9 @@
-﻿;|2.9|2025.06.21|1554
+﻿;|2.5|2025.06.21|1554
 #Include <Ruyi>
 #Include <WinHttp>
-A_iniFile = %A_ScriptDir%\..\..\配置文件\自定义\RY_程序保存_如一.ini
-B_iniFile = %A_ScriptDir%\..\..\配置文件\如一.ini
+A_RuYiDir := RuYi_GetRuYiDir()
+A_iniFile = %A_RuYiDir%\配置文件\自定义\RY_程序保存_如一.ini
+B_iniFile = %A_RuYiDir%\配置文件\如一.ini
 
 IniRead, 额外任务栏_Pos, %A_iniFile%, 配置, 额外任务栏_Pos, %A_Space%
 if !额外任务栏_Pos

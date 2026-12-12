@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1232
+﻿;|1.6|2023.07.01|1232
 #Requires AutoHotkey v1.1.33+
 CandySel :=  A_Args[1]
 if !CandySel

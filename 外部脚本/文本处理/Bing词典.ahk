@@ -1,6 +1,9 @@
-﻿;|2.2|2023.08.03|1407
+﻿;|2.2|2026.08.03|1407
+;更新记录
+;2026.08.03 官方返回的网页发生变化, 现直接从网页标题头获取翻译结果
 #SingleInstance force
 CandySel := A_Args[1]
+;CandySel := "content"
 Bing词典网络翻译:
 	Bing_keyword := CandySel
 	Bing_keyword := Trim(Bing_keyword, " `t`r`n")
@@ -34,14 +37,33 @@ BingFanyi(word)
 	
 	; return BingExtract(SubStr(responseBody, 1, 2000))
 	
-	html := ComObjCreate("HTMLFile")
-	html.write(responseBody)
+	;html := ComObjCreate("HTMLFile")
+	;html.write(responseBody)
 	;FileAppend, % responseBody, %A_Desktop%\7890.txt, UTF-8
-	div := html.getElementsByTagName("div")
-	
+	;div := html.getElementsByTagName("div")
+  ;el := html.querySelector(".hd_div1")
+	;msgbox % el.innerText
 	; 翻译
-	result .= div[14].innerText
-	return result
+	;result .= div[14].innerText
+
+;正则捕获 <meta name="description" content="xxx"> 的内容
+    ;模式：兼容属性引号单/双引号、属性顺序打乱的情况
+    pattern := "is)<meta\s+name=""description""\s+content=([""])(.*?)\1"
+    ;if (!RegExMatch(html, pattern, m)) {
+    ;    return "未找到description元数据（可能触发必应人机验证）"
+    ;}
+    ;msgbox % pattern
+    RegExMatch(responseBody, pattern, m)
+    metaContent := m2
+
+    ; metaContent示例文本：
+    ; 必应词典为您提供Content的释义，美[kənˈtent]，英['kɒntent]，n. 内容；含量；容量；目录； v. 满足；满意；知足；使满意； adj. 满足；满意；愿意； 网络释义： 满足的；留言内容；内涵；
+
+    ;去掉开头固定前缀 "必应词典为您提供Content的释义，"
+    prefix := "必应词典为您提供" word "的释义，"
+    metaContent := StrReplace(metaContent, prefix, "")
+
+    return metaContent
 }
 
 EncodeDecodeURI(str, encode := true, component := true)

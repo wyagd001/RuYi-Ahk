@@ -1,10 +1,16 @@
-﻿;|2.8|2024.10.11|1229
+﻿;|1.8|2024.10.11|1229
 #Include <Ruyi>
 #Include <AutoXYWH>
 CandySel :=  A_Args[1]
 ;CandySel := "C:\Documents and Settings\Administrator\Desktop\文本碎片小脚本"
+A_RuYiDir := RuYi_GetRuYiDir()
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\..\脚本图标\如意\e773.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\e773.ico"
+IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+if InStr(notepad2, "%A_ScriptDir%")
+{
+	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
+}
 Gui +Resize
 Gui, Add, Text, x10 y15 h25, 查找文件夹:
 Gui, Add, Edit, xp+80 yp-5 w550 h25 vsfolder, % CandySel
@@ -247,7 +253,9 @@ if RF
 {
 	LV_GetText(Tmp_file, RF, 7)
 }
-run notepad %Tmp_file%
+run "%notepad2%" %Tmp_file%
+if ErrorLevel
+  run notepad %Tmp_file%
 return
 
 openfilefromlist:

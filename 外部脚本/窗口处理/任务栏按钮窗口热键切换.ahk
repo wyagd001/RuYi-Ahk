@@ -1,4 +1,4 @@
-﻿;|2.4|2023.09.28|1446,1447
+﻿;|2.3|2023.09.28|1446,1447
 #SingleInstance Force
 CandySel := A_Args[1]
 SysGet, Output_Monitor, MonitorWorkArea

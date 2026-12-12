@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1099
+﻿;|1.0|2023.07.01|1099
 #NoEnv
 Menu, Tray, UseErrorLevel
 Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\e768.ico"
@@ -28,7 +28,6 @@ Gui 2:Add, Button,x+5  gselectfile,&.
 Gui 2:Add, Button,x10 gVarsave w280,写入注册表(&S)
 
 Gui,2:+Owner1 +ToolWindow +AlwaysOnTop
-
 
 WinW = 500
 XPos1 := WinW  - 100
@@ -60,23 +59,22 @@ return
 
 GuiSize:
 if A_EventInfo = 1
-    return
+  return
 GuiControl, Move, EV, % "H" . (A_GuiHeight - 45) . "W" . (A_GuiWidth - 20)
 return
 
 Loadw:
-
 LV_Delete()
 Loop,%Sys%,SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths,0,1
 {
-    RegRead, value
-    IfNotInString, value,.exe
-    Continue
-    StringGetPos,num,A_LoopRegSubKey,\,R
-    num++
-    StringTrimLeft,syskey,A_LoopRegSubKey,%num%
-    LV_Add("",syskey,value,"浏览")
-    LV_ModifyCol()
+  RegRead, value
+  IfNotInString, value,.exe
+  Continue
+  StringGetPos,num,A_LoopRegSubKey,\,R
+  num++
+  StringTrimLeft,syskey,A_LoopRegSubKey,%num%
+  LV_Add("",syskey,value,"浏览")
+  LV_ModifyCol()
 }
 return
 
@@ -91,14 +89,14 @@ EditVar:
 FocusedRowNumber := LV_GetNext(0, "F")
 if not FocusedRowNumber
 {
-gui 2:show,,创建新的项目
-varname=
-varvalue=
+  gui 2:show,,创建新的项目
+  varname=
+  varvalue=
 }
 else{
-LV_GetText(varname, FocusedRowNumber, 1)
-LV_GetText(varvalue, FocusedRowNumber, 2)
-gui 2:show,,编辑运行命令
+  LV_GetText(varname, FocusedRowNumber, 1)
+  LV_GetText(varvalue, FocusedRowNumber, 2)
+  gui 2:show,,编辑运行命令
 }
 GuiControl,2:,varname,% varname
 GuiControl,2:,varvalue,% varvalue
@@ -107,19 +105,19 @@ Return
 DelVar:
 FocusedRowNumber := LV_GetNext(0, "F")
 if not FocusedRowNumber
-   {
-    MsgBox,,错误,未选择要删除的项目！
-    Return
+{
+  MsgBox,,错误,未选择要删除的项目！
+  Return
 }
 Else{
-LV_GetText(varname, FocusedRowNumber, 1)
-MsgBox,4129,警告,是否确认删除"%varname%"这个项目？该操作无法撤销，请慎重。
-IfMsgBox,Yes
-{
+  LV_GetText(varname, FocusedRowNumber, 1)
+  MsgBox,4129,警告,是否确认删除"%varname%"这个项目？该操作无法撤销，请慎重。
+  IfMsgBox,Yes
+  {
     RegDelete,%Sys%,SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\%varname%
-sleep,1000
-Gosub,loadw
-}
+    sleep,1000
+    Gosub,loadw
+  }
 }
 Return
 
@@ -130,35 +128,35 @@ Return
 
 3GuiEscape:
 3GuiClose:
-    AboutX = 1
+AboutX = 1
 Return
 
 About:
 Gui 3:Show, w%WinW% h70, 关于
 XPos2 := WinW - 60
-    GuiControl 3:Move, Text4, x%XPos2%
-    Loop {
-       GuiControl 3:Move, Text4,% "x" XPos2--
-       GuiControlGet Text4, 3:Pos
-       Sleep 1
-       If (text4X + text4W < 0 || AboutX) {
-          AboutX =
-          Break
-       }
-    }
-    Gui 3:Hide
+GuiControl 3:Move, Text4, x%XPos2%
+Loop {
+  GuiControl 3:Move, Text4,% "x" XPos2--
+  GuiControlGet Text4, 3:Pos
+  Sleep 1
+  If (text4X + text4W < 0 || AboutX) {
+     AboutX =
+     Break
+  }
+}
+Gui 3:Hide
 Return
 
 User:
 if Sys=HKLM
 {
-Sys=HKCU
-sys1=HKEY_CURRENT_USER
+  Sys=HKCU
+  sys1=HKEY_CURRENT_USER
 }
 Else
 {
-Sys=HKLM
-sys1=HKEY_LOCAL_MACHINE
+  Sys=HKLM
+  sys1=HKEY_LOCAL_MACHINE
 }
 Gosub,Loadw
 Return

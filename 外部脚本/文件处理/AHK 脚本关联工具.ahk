@@ -27,10 +27,10 @@ SendMode Input
 SetBatchLines, -1
 SetControlDelay, -1
 SetWorkingDir %A_ScriptDir%
-if fileexist(A_ScriptDir "\..\临时目录")
-	tmp_folder := A_ScriptDir "\..\临时目录"
-else if fileexist(A_ScriptDir "\..\..\临时目录")
-	tmp_folder := A_ScriptDir "\..\..\临时目录"
+#Include <Ruyi>
+A_RuYiDir := RuYi_GetRuYiDir()
+if fileexist(A_RuYiDir "\临时目录")
+	tmp_folder := A_RuYiDir "\临时目录"
 else
 	tmp_folder := A_ScriptDir
 
@@ -242,12 +242,12 @@ if !AHK_Path
   if (ahk__ = "ahk")
   {
     if !FileExist(AHK_Path)
-      AHK_Path := GetFullPathName(A_ScriptDir "\..\..\引用程序\AutoHotkeyU" 8*A_PtrSize ".exe")
+      AHK_Path := GetFullPathName(A_RuYiDir "\引用程序\AutoHotkeyU" 8*A_PtrSize ".exe")
   }
   else if (ahk__ = "ahk2")
   {
     if !FileExist(AHK_Path)
-      AHK_Path := GetFullPathName(A_ScriptDir "\..\..\引用程序\2.0\AutoHotkey" 8*A_PtrSize ".exe")
+      AHK_Path := GetFullPathName(A_RuYiDir "\引用程序\2.0\AutoHotkey" 8*A_PtrSize ".exe")
   }
 }
 
@@ -279,11 +279,11 @@ if !Instr(Template_Path, ":\")
   else
   {
     if (ahk__ = "ahk2")
-      Dnews_Path := GetFullPathName(A_ScriptDir "\..\..\引用程序\2.0\UX\Templates\" Template_Path)
+      Dnews_Path := GetFullPathName(A_RuYiDir "\引用程序\2.0\UX\Templates\" Template_Path)
     else if (ahk__ = "ahk")
-      Dnews_Path := GetFullPathName(A_ScriptDir "\..\..\引用程序\" Template_Path)
+      Dnews_Path := GetFullPathName(A_RuYiDir "\引用程序\" Template_Path)
     else if (ahk__ = "ah2")
-      Dnews_Path := GetFullPathName(A_ScriptDir "\..\..\引用程序\2.0\UX\Templates\" Template_Path)
+      Dnews_Path := GetFullPathName(A_RuYiDir "\引用程序\2.0\UX\Templates\" Template_Path)
   }
 }
 else
@@ -608,9 +608,9 @@ PathGetPath(pSourceCmd)
 
 Default_news:
 if (ahk__ = "ahk2")
-  Dnews_Path := GetFullPathName(A_ScriptDir "\..\..\引用程序\2.0\UX\Templates\Template." ahk__)
+  Dnews_Path := GetFullPathName(A_RuYiDir "\引用程序\2.0\UX\Templates\Template." ahk__)
 else if (ahk__ = "ahk")
-  Dnews_Path := GetFullPathName(A_ScriptDir "\..\..\引用程序\Template." ahk__)
+  Dnews_Path := GetFullPathName(A_RuYiDir "\引用程序\Template." ahk__)
 GuiControl, , news_Path , %Dnews_Path%
 return
 

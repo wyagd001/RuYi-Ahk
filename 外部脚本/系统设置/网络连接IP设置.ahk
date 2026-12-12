@@ -1,4 +1,4 @@
-﻿;|3.0|2025.08.12|1094
+﻿;|1.0|2025.08.12|1094
 /*
 TODO:
 - find a better way to make context sensitive hotkeys for when listbox is selected
@@ -8,10 +8,11 @@ TODO:
 - add button to get active adapter confs
 - preset names containing "|" break the listbox
 */
-
+#Include <Ruyi>
 #NoEnv
+A_RuYiDir := RuYi_GetRuYiDir()
 Menu, Tray, UseErrorLevel
-Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\ec27.ico"
+Menu, Tray, Icon, % A_RuYiDir "\脚本图标\如意\ec27.ico"
 ; Gotta be admin to change adapter settings. Snippet from the docs (in Variables)
 ; or shajul's, I don't know anymore: http://www.autohotkey.com/board/topic/46526-run-as-administrator-xpvista7-a-isadmin-params-lib/
 ; TODO: not working if compiled?
@@ -25,20 +26,20 @@ if not A_IsAdmin
 	ExitApp
 }
 
-presets_ini_file := A_ScriptDir "\..\..\配置文件\外部脚本\系统设置\网络连接IP设置.ini"
+presets_ini_file := A_RuYiDir "\配置文件\外部脚本\系统设置\网络连接IP设置.ini"
 if !fileexist(presets_ini_file)
 {
-  FileCreateDir, %A_ScriptDir%\..\..\配置文件\外部脚本\系统设置
-  if fileexist(A_ScriptDir "\..\..\配置文件\外部脚本\系统设置\网络连接IP设置_默认配置.ini")
-    FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\系统设置\网络连接IP设置_默认配置.ini", % presets_ini_file
+  FileCreateDir, %A_RuYiDir%\配置文件\外部脚本\系统设置
+  if fileexist(A_RuYiDir "\配置文件\外部脚本\系统设置\网络连接IP设置_默认配置.ini")
+    FileCopy % A_RuYiDir "\配置文件\外部脚本\系统设置\网络连接IP设置_默认配置.ini", % presets_ini_file
   else
   {
     fileappend,, %presets_ini_file%
     IniWrite, ip_ignore=0`nip_auto=1`ndns_ignore=0`ndns_auto=1, %presets_ini_file%, 自动获取
   }
 }
-interfaces_tmpfile := A_ScriptDir "\..\..\临时目录\interfaces.tmp"
-putty := A_ScriptDir "\..\..\引用程序\x32\putty.exe"
+interfaces_tmpfile := A_RuYiDir "\临时目录\interfaces.tmp"
+putty := A_RuYiDir "\引用程序\x32\putty.exe"
 Gui, Add, Text, x12 y9 w120 h20, 网络连接
 Gui, Add, DropDownList, x12 y29 w130 h100 vinterface gupdate_cmd, % get_interfaces_list(interfaces_tmpfile)
 Gui, Add, Button, x12 y59 w130 h20 gchange_interface_state, 切换连接状态
@@ -190,16 +191,42 @@ return
 
 get_interfaces_list(tmp_file) {
 	filedelete, % tmp_file
-	runwait, %comspec% /c "for /f "tokens=1`,3*" `%a in ('netsh interface show interface^|more +3') do echo `%a `%c>> "%tmp_file%"" , % A_ScriptDir, hide     ; Win10 文件编码为 UTF-8, Win7 为 ?
-  if (A_OSVersion != "WIN_7")
-    fileread, interfaces, *P65001 %tmp_file%
-  else
+	;runwait, %comspec% /c "for /f "tokens=1`,3*" `%a in ('netsh interface show interface^|more +3') do echo `%a `%c>> "%tmp_file%"" , % A_ScriptDir, hide     ; Win10 文件编码为 UTF-8, Win7 为 ?
+  runwait, %comspec% /c "netsh interface show interface >> "%tmp_file%"", % A_ScriptDir, hide
+  if (A_OSVersion = "WIN_7") ;or Instr(A_OSVersion, 10)
+{
     fileread, interfaces, %tmp_file%
+    ;msgbox % A_OSVersion
+}
+  else
+    fileread, interfaces, *P65001 %tmp_file%
+
+;  else
+;    fileread, interfaces, %tmp_file%
 	filedelete, % tmp_file  ; don't leave nothing in the dir
-	stringreplace, interfaces, interfaces, `r`n, |, all
-	sort,interfaces, D| U
-	stringreplace, interfaces, interfaces, |, ||  ; preselect first
-	return interfaces
+  interfacestext := ""
+  Loop, parse, interfaces, `n, `r
+  {
+    if StrLen(A_LoopField)<3
+      continue
+    if Instr(A_LoopField, "---------") or Instr(A_LoopField, "管理员状态")
+      continue
+    else
+    {
+      NewStr1 := StrReplace(SubStr(A_LoopField, 1, 8), " ")
+      NewStr2 := StrReplace(SubStr(A_LoopField, -8), " ")
+      interfacestext .= NewStr1 " " NewStr2 "|"
+    }
+  }
+;msgbox % interfacestext
+;  interfacestext := SubStr(interfacestext, 1, Strlen(interfacestext)-2)
+;msgbox % interfacestext
+	stringreplace, interfacestext, interfacestext, `r`n, |, all
+	sort,interfacestext, D| U
+	stringreplace, interfacestext, interfacestext, |, ||  ; preselect first
+;msgbox % interfacestext
+;pause
+	return interfacestext
 }
 
 check_error(tmp_file, msg)

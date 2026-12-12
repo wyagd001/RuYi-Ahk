@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1103
+﻿;|1.0|2023.07.01|1103
 ;~ #SingleInstance off
 ;~ #NoTrayIcon
 ;~ filePath = %1%

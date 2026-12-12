@@ -1,4 +1,5 @@
-﻿;来源网址: https://www.autoahk.com/archives/18627
+﻿;|1.3|
+;来源网址: https://www.autoahk.com/archives/18627
 SplitPath A_AhkPath,, AhkDir
 If (A_PtrSize = 8 || !A_IsUnicode) {
     U32 := AhkDir . "\AutoHotkeyU32.exe"

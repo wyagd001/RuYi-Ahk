@@ -1,5 +1,7 @@
 ﻿;|2.7|2024.08.02|1653
 #Include <AutoXYWH>
+#Include <Ruyi>
+A_RuYiDir := RuYi_GetRuYiDir()
 ; 需要 自行安装 RapidOCR(老式CPU适用) 或 PaddleOCR
 区域选择方式 = 1
 OCRMode := "Rapid"
@@ -42,8 +44,8 @@ if(区域选择方式 = 1)
 	aRect := selobj.x "|" selobj.y "|" selobj.w "|" selobj.h
 
 	;~ ;快门声音
-	IfExist, %A_ScriptDir%\..\..\脚本图标\shutter.wav
-		SoundPlay, %A_ScriptDir%\..\..\脚本图标\shutter.wav
+	IfExist, %A_RuYiDir%\脚本图标\shutter.wav
+		SoundPlay, %A_RuYiDir%\脚本图标\shutter.wav
 
 	;Tooltip %aRect%
 	sleep,100
@@ -88,8 +90,8 @@ else if(区域选择方式 = 2)
 						Swap(MY, MYend)
 
 					aRect :=  MX "|" MY "|" MXend "|" MYend
-					IfExist, %A_ScriptDir%\..\..\脚本图标\shutter.wav
-						SoundPlay, %A_ScriptDir%\..\..\脚本图标\shutter.wav
+					IfExist, %A_RuYiDir%\脚本图标\shutter.wav
+						SoundPlay, %A_RuYiDir%\脚本图标\shutter.wav
 					Gui, Destroy
 					;Gui, Font, s10
 					;Gui, Add, Text, , >>>>选定的区域已经截图，回车继续
@@ -109,12 +111,12 @@ Gdip_DisposeImage(pBitmap)
 ; 需在 github 库中自行下载 RapidOcrOnnx.ahk2 或 PaddleOCR_身份证识别验证.ahk 放在脚步同目录下
 if (OCRMode = "Rapid")
 {
-  AutoHotkey64 := A_ScriptDir "\..\..\引用程序\2.0\AutoHotkey64.exe"
+  AutoHotkey64 := A_RuYiDir "\引用程序\2.0\AutoHotkey64.exe"
   run %AutoHotkey64% "%A_ScriptDir%\RapidOcrOnnx.ahk2" "%JTFilePath%" "%quyujt%"
 }
 else
 {
-  B_Autohotkey := A_ScriptDir "\..\..\引用程序\" (A_PtrSize = 8 ? "AutoHotkeyU64.exe" : "AutoHotkeyU32.exe")
+  B_Autohotkey := A_RuYiDir "\引用程序\" (A_PtrSize = 8 ? "AutoHotkeyU64.exe" : "AutoHotkeyU32.exe")
   run %B_Autohotkey% "%A_ScriptDir%\PaddleOCR_身份证识别验证.ahk" "%JTFilePath%" "%quyujt%"
 }
 sleep 2500

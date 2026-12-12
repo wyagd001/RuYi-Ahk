@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1036
+﻿;|1.1|2023.07.01|1036
 CandySel := A_Args[1]
 DetectHiddenWindows, On
 WinGetTitle, h_hwnd, 获取当前窗口信息

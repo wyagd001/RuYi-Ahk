@@ -1,4 +1,4 @@
-﻿;|3.0|2025.08.28|1611
+﻿;|2.7|2026.11.05|1611
 #Include <AutoXYWH>
 ; A_Variables - AutoHotkey Built-in Variables v1.1.2
 #SingleInstance Force
@@ -21,16 +21,20 @@ YingJianObj["CPU"] := {}
 YingJianObj["BIOS"] := {}
 
 B_index := 0
-objWMIService := ComObjGet("winmgmts:{impersonationLevel=impersonate}!\\" . A_ComputerName . "\root\cimv2") 
+objWMIService := ComObjGet("winmgmts:{impersonationLevel=impersonate}!\\" . A_ComputerName . "\root\cimv2")
+wmi := ComObjGet("winmgmts:{impersonationLevel=impersonate}!\\" . A_ComputerName . "\root\wmi") 
 colSettings := objWMIService.ExecQuery("select * from Win32_OperatingSystem")._NewEnum
 ComputerSystemProperties := objWMIService.ExecQuery("Select * from Win32_ComputerSystem")._NewEnum
 UserAccountProperties := objWMIService.ExecQuery("Select * From Win32_UserAccount")._NewEnum
 BaseBoardProperties := objWMIService.ExecQuery("Select * From Win32_BaseBoard")._NewEnum
 PhysicalMemoryProperties := objWMIService.ExecQuery("Select * From Win32_PhysicalMemory")._NewEnum
 CPUProperties := objWMIService.ExecQuery("Select * From Win32_Processor")._NewEnum
-DesktopMonitorProperties := objWMIService.ExecQuery("Select * From Win32_DesktopMonitor")._NewEnum
+;DesktopMonitorProperties := objWMIService.ExecQuery("Select * From Win32_DesktopMonitor")._NewEnum
+DesktopMonitorProperties := wmi.ExecQuery("Select * From WmiMonitorID WHERE Active=TRUE")._NewEnum
+monitors := wmi.ExecQuery("SELECT * FROM WmiMonitorListedSupportedSourceModes WHERE Active=TRUE")
 DiskDriveProperties := objWMIService.ExecQuery("Select * From Win32_DiskDrive")._NewEnum
 DiskPartitionProperties := objWMIService.ExecQuery("Select * From Win32_LogicalDiskToPartition")._NewEnum
+DiskPartitionProperties2 := objWMIService.ExecQuery("Select * From Win32_DiskPartition")._NewEnum
 BIOSProperties := objWMIService.ExecQuery("Select * From Win32_BIOS")._NewEnum
 DisplayProperties := objWMIService.ExecQuery("Select * From Win32_DisplayConfiguration")._NewEnum
 VideoControlProperties := objWMIService.ExecQuery("Select * From win32_VideoController")._NewEnum
@@ -42,7 +46,10 @@ LocalShare := objWMIService.ExecQuery("Select * From Win32_Share")._NewEnum
 
 While colSettings[strOSItem] 
 {
-	;OSobj["版本"] := strOSItem.Version
+	OSobj["操作系统"] := strOSItem.Caption
+  OSobj["系统构架"] := strOSItem.OSArchitecture
+  OSobj["系统版本"] := strOSItem.Version
+  OSobj["系统厂商"] := strOSItem.Manufacturer
 	OSobj["内存"] := Floor(strOSItem.TotalVisibleMemorySize / 1024 / 1000) "Gb"
 	OSobj["安装时间"] := substr(strOSItem.InstallDate, 1, 14)
 	OSobj["Windows序列号"] := strOSItem.SerialNumber
@@ -78,34 +85,121 @@ While PhysicalMemoryProperties[objProperty]
 {
 	B_index ++
 	YingJianObj["内存" B_Index] := {}
-	YingJianObj["内存" B_Index]["大小"] := Floor(objProperty["Capacity"] / 1024 / 1000) "Gb"
+	YingJianObj["内存" B_Index]["大小"] := Floor(objProperty["Capacity"] / 1024 / 1024 / 1000) "Gb"
 	YingJianObj["内存" B_Index]["制造商"] := objProperty["Manufacturer"]
-	YingJianObj["内存" B_Index]["速度"] :=  objProperty["Speed"] "Mhz"
+	YingJianObj["内存" B_Index]["频率"] :=  objProperty["Speed"] "Mhz"
+	YingJianObj["内存" B_Index]["插槽"] :=  objProperty["DeviceLocator"]
 }
 
 While CPUProperties[objProperty]
 {
+  YingJianObj["CPU"]["厂商"] := objProperty["Manufacturer"]
 	YingJianObj["CPU"]["型号"] := objProperty["Name"]
 	YingJianObj["CPU"]["核"] := objProperty["NumberOfCores"]
+  YingJianObj["CPU"]["插槽"] := objProperty["SocketDesignation"]
+  YingJianObj["CPU"]["频率"] := round(objProperty["MaxClockSpeed"] / 1000)
 }
+
+VarSetCapacity(DD,840,0)
+NumPut(840,DD,0,"UInt")
+tmpobj:={}
+loop 10
+{
+  DllCall("EnumDisplayDevicesW", "wStr", "\\.\DISPLAY" . A_Index, "UInt", 0, "Ptr", &DD, "UInt",1)
+  devName := StrGet(&DD+4, "UTF-16")
+  devid := StrGet(&DD+328, "UTF-16")
+  if !devName
+    continue
+  ;msgbox % devName "☆" devid
+  devid := Strreplace(devid, "\\?\")
+  devid := Strreplace(devid, "#", "\")
+  devid := SubStr(devid, 1, InStr(devid, "\", , 0)-1)
+  ;msgbox % devid
+  tmpobj["\\.\DISPLAY" . A_Index] := devid
+}
+
+m:={}
+for monitor in monitors {
+    m[monitor.InstanceName] := {}
+    ;msgbox % monitor.InstanceName
+    m[monitor.InstanceName]["名称"] := monitor.InstanceName
+    for mode in monitor.MonitorSourceModes {
+        totalPixels := mode.HorizontalActivePixels * mode.VerticalActivePixels
+        if (mode.HorizontalImageSize > 100) {
+            if (totalPixels > maxPixels) {
+                maxPixels := totalPixels
+                monitorWidth := mode.HorizontalImageSize
+                monitorHeight := mode.VerticalImageSize
+            }
+        }
+        currentRefresh := Round(mode.VerticalRefreshRateNumerator / mode.VerticalRefreshRateDenominator, 1)
+        if (totalPixels > (nativeWidth * nativeHeight) || (totalPixels = (nativeWidth * nativeHeight) && currentRefresh > nativeRefresh)) {
+            nativeWidth := mode.HorizontalActivePixels
+            nativeHeight := mode.VerticalActivePixels
+            nativeRefresh := currentRefresh
+        }
+    }
+    if (monitorWidth > 0 && monitorHeight > 0) {
+        diagonalInches := Round(Sqrt(monitorWidth**2 + monitorHeight**2) / 25.4, 1)
+        output := monitorWidth . "x" . monitorHeight . "mm(" . diagonalInches . "inch)"
+    }
+    m[monitor.InstanceName]["物理尺寸"] := output
+    if (nativeWidth > 0 && nativeHeight > 0) {
+        output := nativeWidth . "x" . nativeHeight . "@" . nativeRefresh . "Hz"
+    }
+    m[monitor.InstanceName]["原生尺寸"] := output
+}
+
 B_Index := 0
 While DesktopMonitorProperties[objProperty]
 {
+  output:=""
 	B_index ++
 	YingJianObj["显示器" B_Index] := {}
-	YingJianObj["显示器" B_Index]["型号"] := substr(objProperty["PNPDeviceID"], 9, instr(objProperty["PNPDeviceID"], "\", , 10)-9)
-	YingJianObj["显示器" B_Index]["宽"] := objProperty["ScreenWidth"]
-	YingJianObj["显示器" B_Index]["高"] := objProperty["ScreenHeight"]
+	;YingJianObj["显示器" B_Index]["型号"] := substr(objProperty["PNPDeviceID"], 9, instr(objProperty["PNPDeviceID"], "\", , 10)-9)
+  YingJianObj["显示器" B_Index]["型号"] := objProperty["InstanceName"]
+  ;msgbox % objProperty["InstanceName"]
+	YingJianObj["显示器" B_Index]["制造商"] := GetManufacturerName(objProperty["ManufacturerName"])
+  loop 10
+  {
+    SysGet, monitorName, MonitorName, % A_index
+    if Instr(objProperty["InstanceName"], tmpobj[monitorName])
+    {
+      YingJianObj["显示器" B_Index]["系统名称"] := monitorName
+      break
+    }
+  }
+  VarSetCapacity(devMode, 156, 0)
+  NumPut(156, devMode, 36, "UShort")    ;;∙----∙dmSize.
+  output := ScreenResolution_Get(monitorName)
+/*
+  if (DllCall("EnumDisplaySettingsA", "AStr", monitorName, "UInt", -1, "Ptr", &devMode)) {    ;;∙----∙ENUM_CURRENT_SETTINGS = -1
+    currentRefresh := NumGet(devMode, 120, "UInt")
+    currentBPP := NumGet(devMode, 104, "UInt")
+    currentWidth := NumGet(devMode, 108, "UInt")
+    currentHeight := NumGet(devMode, 112, "UInt")
+    output .= currentWidth . "x" . currentHeight 
+                   . " @ " . currentRefresh . "Hz (" . currentBPP . "-bit)`n"
+  }
+*/
+  ;msgbox % monitorName "-" output
+  YingJianObj["显示器" B_Index]["当前分辨率"] := output
+  ;output := ScreenResolution_List(monitorName)
+  ;Arr:=strsplit(output, ",")
+  YingJianObj["显示器" B_Index]["原生分辨率"] := m[objProperty["InstanceName"]]["原生尺寸"]
+  YingJianObj["显示器" B_Index]["物理尺寸"] := m[objProperty["InstanceName"]]["物理尺寸"]
 }
 B_Index := 0
-DskObj := MSFT_PhysicalDisk()
+DskObj := MSFT_PhysicalDisk()   ; WIn8+
 While DiskDriveProperties[objProperty]
 {
 	B_index ++
 	YingJianObj["硬盘" B_Index] := {}
 	YingJianObj["硬盘" B_Index]["型号"] := objProperty["Model"]
+  ;msgbox % objProperty["Model"]
 	for k, v in DskObj
 	{
+    ;msgbox % objProperty["Model"] "|" v.FriendlyName
 		if instr(objProperty["Model"], v.FriendlyName)
 			YingJianObj["硬盘" B_Index]["类型"] := v.MediaType
 	}
@@ -117,20 +211,56 @@ While DiskDriveProperties[objProperty]
 B_Index := 0
 While DiskPartitionProperties[objProperty]
 {
+  ; Antecedent \\Win11\root\cimv2:Win32_DiskPartition.DeviceID="Disk #0, Partition #2"
+  ; Dependent  \\Win11\root\cimv2:Win32_LogicalDisk.DeviceID="D:"
+  ;msgbox % objProperty["Antecedent"]
 	if instr(objProperty["Antecedent"], "Disk #0")
-		YingJianObj["硬盘1"]["分区"] .= substr(objProperty["Dependent"], instr(objProperty["Dependent"], "=")+2, 2) " "
+		YingJianObj["硬盘1"]["分区"] .= substr(objProperty["Dependent"], instr(objProperty["Dependent"], "=")+2, 2) " "   ; 提取盘符
 	else if instr(objProperty["Antecedent"], "Disk #1")
 		YingJianObj["硬盘2"]["分区"] .= substr(objProperty["Dependent"], instr(objProperty["Dependent"], "=")+2, 2) " "
 	else if instr(objProperty["Antecedent"], "Disk #2")
 		YingJianObj["硬盘3"]["分区"] .= substr(objProperty["Dependent"], instr(objProperty["Dependent"], "=")+2, 2) " "
 	else if instr(objProperty["Antecedent"], "Disk #3")
 		YingJianObj["硬盘4"]["分区"] .= substr(objProperty["Dependent"], instr(objProperty["Dependent"], "=")+2, 2) " "
+  ; C: D: E:
+  ;msgbox % YingJianObj["硬盘1"]["分区"]
+}
+
+While DiskPartitionProperties2[objProperty]
+{
+  ; 
+  ;msgbox % objProperty["Description"] "|" objProperty["Name"] "|" instr(objProperty["Name"], "Disk #0, Partition ")
+  if instr(objProperty["Name"], "磁盘 #0，分区 ") or instr(objProperty["Name"], "Disk #0, Partition ")
+  {
+    if instr(objProperty["Name"], "磁盘 #0，分区 ")
+      YingJianObj["硬盘1"]["分区信息二"] .= StrReplace(objProperty["Name"], "磁盘 #0，分区 ") " " Round(objProperty["Size"] / 1024 / 1024 / 1024, 2) "Gb " objProperty["Description"] "☆"
+    else if instr(objProperty["Name"], "Disk #0, Partition ")
+      YingJianObj["硬盘1"]["分区信息二"] .= StrReplace(objProperty["Name"], "Disk #0, Partition ") " " Round(objProperty["Size"] / 1024 / 1024 / 1024, 2) "Gb " objProperty["Description"] "☆"
+    ;msgbox % YingJianObj["硬盘1"]["分区二"]
+  }
+  if instr(objProperty["Name"], "磁盘 #1，分区 ") or instr(objProperty["Name"], "Disk #1, Partition ")
+  {
+    if instr(objProperty["Name"], "磁盘 #1，分区 ")
+      YingJianObj["硬盘2"]["分区信息二"] .= StrReplace(objProperty["Name"], "磁盘 #1，分区 ")  " " Round(objProperty["Size"] / 1024 / 1024 / 1024, 2) "Gb " objProperty["Description"] "☆"
+    else if instr(objProperty["Name"], "Disk #1, Partition ")
+      YingJianObj["硬盘2"]["分区信息二"] .= StrReplace(objProperty["Name"], "Disk #1, Partition ")  " " Round(objProperty["Size"] / 1024 / 1024 / 1024, 2) "Gb " objProperty["Description"] "☆"
+  }
+  if instr(objProperty["Name"], "磁盘 #2，分区 ") or instr(objProperty["Name"], "Disk #2, Partition ")
+  {
+		YingJianObj["硬盘3"]["分区信息二"] .= StrReplace(objProperty["Name"], "磁盘 #2，分区 ")  " " Round(objProperty["Size"] / 1024 / 1024 / 1024, 2) "Gb " objProperty["Description"] "☆"
+  }
+  if instr(objProperty["Name"], "磁盘 #3，分区 ") or instr(objProperty["Name"], "Disk #3, Partition ")
+  {
+		YingJianObj["硬盘4"]["分区信息二"] .= StrReplace(objProperty["Name"], "磁盘 #3，分区 ")  " " Round(objProperty["Size"] / 1024 / 1024 / 1024, 2) "Gb " objProperty["Description"] "☆"
+  }
 }
 
 B_Index := 0
 While NetworkAdapterProperties[objProperty]
 {
-	if !objProperty["NetEnabled"]
+	;if !objProperty["NetEnabled"]
+		;continue
+  if !objProperty["PhysicalAdapter"]  ;只列举 PhysicalAdapterx 值为真的网卡
 		continue
 	B_index ++
 	YingJianObj["网络适配器" B_Index] := {}
@@ -139,19 +269,22 @@ While NetworkAdapterProperties[objProperty]
 	YingJianObj["网络适配器" B_Index]["名称"] := objProperty["Name"]
 	YingJianObj["网络适配器" B_Index]["显示名称"] := objProperty["NetConnectionID"]
 	YingJianObj["网络适配器" B_Index]["Speed"] := Ceil(objProperty["Speed"] / 1000 / 1000)
+  YingJianObj["网络适配器" B_Index]["激活状态"] := objProperty["NetEnabled"] ? "已连接" : "未连接"
 }
+B_Index := 0
 While NetworkAdapterConfigProperties[objProperty]
 {
 	;msgbox % objProperty.IPAddress[0]
-	if !instr(objProperty.IPAddress[0], A_IPAddress1)
-		continue
-	YingJianObj["网络适配器配置"] := {}
-	YingJianObj["网络适配器配置"]["描述"] := objProperty["Description"]
-	;YingJianObj["网络适配器配置"]["Ip"] := objProperty["IPAddress"]
-	YingJianObj["网络适配器配置"]["子网掩码"] := objProperty["IPSubnet"]
-	YingJianObj["网络适配器配置"]["默认网关"] := objProperty.DefaultIPGateway[0]
-	YingJianObj["网络适配器配置"]["DNS"] := objProperty.DNSServerSearchOrder[0]
-	YingJianObj["网络适配器配置"]["MAC"] := objProperty["MACAddress"]
+	;if !instr(objProperty.IPAddress[0], A_IPAddress1)
+		;continue
+  B_index ++
+	YingJianObj["网络适配器配置" B_Index] := {}
+	YingJianObj["网络适配器配置" B_Index]["描述"] := objProperty["Description"]
+	YingJianObj["网络适配器配置" B_Index]["Ip"] := objProperty["IPAddress"][0]
+	YingJianObj["网络适配器配置" B_Index]["子网掩码"] := objProperty["IPSubnet"][0]
+	YingJianObj["网络适配器配置" B_Index]["默认网关"] := objProperty.DefaultIPGateway[0]
+	YingJianObj["网络适配器配置" B_Index]["DNS"] := objProperty.DNSServerSearchOrder[0]
+	YingJianObj["网络适配器配置" B_Index]["MAC"] := objProperty["MACAddress"]
 }
 B_Index := 0
 While SoundDeviceProperties[objProperty]
@@ -163,6 +296,7 @@ While SoundDeviceProperties[objProperty]
 While BIOSProperties[objProperty]
 {
 	YingJianObj["BIOS"]["制造商"] := objProperty["Manufacturer"]
+  YingJianObj["BIOS"]["名称"] := objProperty["Name"]
 	YingJianObj["BIOS"]["版本号"] := objProperty["SMBIOSBIOSVersion"]
 }
 B_Index := 0
@@ -181,6 +315,8 @@ While VideoControlProperties[objProperty]
 	YingJianObj["GPU" B_Index]["名称"] := objProperty["Caption"]
 	YingJianObj["GPU" B_Index]["宽"] := objProperty["CurrentHorizontalResolution"]
 	YingJianObj["GPU" B_Index]["高"] := objProperty["CurrentVerticalResolution"]
+	YingJianObj["GPU" B_Index]["版本"] := objProperty["DriverVersion"]
+  YingJianObj["GPU" B_Index]["版本时间"] := SubStr(objProperty["driverDate"], 1, 8)
 }
 B_Index := 0
 While PrinterProperties[objProperty]
@@ -286,52 +422,78 @@ A.Push(["A_IPAddress1", A_IPAddress1, 150, "设置IP"])
 A.Push(["A_IPAddress2", A_IPAddress2, 150, "设置IP"])
 A.Push(["A_IPAddress3", A_IPAddress3, 150, "设置IP"])
 A.Push(["A_IPAddress4", A_IPAddress4, 150, "设置IP"])
-A.Push(["网络适配器", YingJianObj["网络适配器配置"]["描述"], 150, "ipconfig"])
-A.Push(["默认网关", YingJianObj["网络适配器配置"]["默认网关"], 150, "ipconfig"])
-A.Push(["MAC", YingJianObj["网络适配器配置"]["MAC"], 150, "ipconfig"])
-A.Push(["DNS", YingJianObj["网络适配器配置"]["DNS"], 150, "ipconfig"])
-
+B_Index := 1
+while IsObject(YingJianObj["网络适配器配置" B_Index])
+{
+  A.Push(["网络适配器" B_Index, YingJianObj["网络适配器配置" B_Index]["描述"], 150, "ipconfig"])
+  A.Push(["MAC" B_Index, YingJianObj["网络适配器配置" B_Index]["MAC"], 150, "ipconfig"])
+  A.Push(["Ip地址" B_Index, YingJianObj["网络适配器配置" B_Index]["Ip"], 150, "ipconfig"])
+  A.Push(["子网掩码" B_Index, YingJianObj["网络适配器配置" B_Index]["子网掩码"], 150, "ipconfig"])
+  A.Push(["默认网关" B_Index, YingJianObj["网络适配器配置" B_Index]["默认网关"], 150, "ipconfig"])
+  A.Push(["DNS" B_Index, YingJianObj["网络适配器配置" B_Index]["DNS"], 150, "ipconfig"])
+  B_Index ++
+}
 G.Push([180, "硬件"])
-A.Push(["主板", YingJianObj["主板"]["制造商"] " " YingJianObj["主板"]["型号"], 180])
+A.Push(["主板", YingJianObj["主板"]["制造商"] "☆" YingJianObj["主板"]["型号"] "☆" YingJianObj["主板"]["版本"], 180])
+; 定义 FIRMWARE_TYPE 枚举值
+; 0 = Unknown, 1 = Bios, 2 = Uefi, 3 = Max
+FirmwareType := 0
+result := DllCall("Kernel32.dll\GetFirmwareType", "UInt*", FirmwareType, "UInt")
+FirmwareType := (FirmwareType = 0) ? "未知" : ((FirmwareType = 1) ? "Bios" : ((FirmwareType = 2) ? "Uefi" : ""))
+A.Push(["BIOS", YingJianObj["BIOS"]["制造商"] "☆" YingJianObj["BIOS"]["名称"] "☆" YingJianObj["BIOS"]["版本号"] "☆类型 " FirmwareType, 180]) 
 B_Index := 1
 while IsObject(YingJianObj["内存" B_Index])
 {
-	A.Push(["内存" B_Index, YingJianObj["内存" B_Index]["制造商"] " " YingJianObj["内存" B_Index]["大小"] " " YingJianObj["内存" B_Index]["速度"], 180])
+	A.Push(["内存" B_Index, YingJianObj["内存" B_Index]["制造商"] "☆" YingJianObj["内存" B_Index]["大小"] "☆" YingJianObj["内存" B_Index]["频率"] "☆" YingJianObj["内存" B_Index]["插槽"], 180])
 	B_Index ++
 }
-A.Push(["CPU", YingJianObj["CPU"]["型号"] " (" YingJianObj["CPU"]["核"] " 核)", 180])
+A.Push(["CPU", YingJianObj["CPU"]["厂商"] "☆" YingJianObj["CPU"]["型号"] " (" YingJianObj["CPU"]["核"] " 核)", 180])
+A.Push(["CPU",  YingJianObj["CPU"]["插槽"] "☆" YingJianObj["CPU"]["频率"] " MHz", 180])
 B_Index := 1
 while IsObject(YingJianObj["显示器" B_Index])
 {
-	A.Push(["显示器" B_Index, YingJianObj["显示器" B_Index]["型号"] " " YingJianObj["显示器" B_Index]["宽"] "×" YingJianObj["显示器" B_Index]["高"], 180])
+	A.Push(["显示器" B_Index, YingJianObj["显示器" B_Index]["型号"] "☆" YingJianObj["显示器" B_Index]["制造商"] "☆" YingJianObj["显示器" B_Index]["系统名称"], 180])
+  A.Push(["显示器" B_Index, YingJianObj["显示器" B_Index]["当前分辨率"] "☆" YingJianObj["显示器" B_Index]["原生分辨率"] "☆" YingJianObj["显示器" B_Index]["物理尺寸"], 180])
 	B_Index ++
 }
 B_Index := 1
 while IsObject(YingJianObj["硬盘" B_Index])
 {
-	A.Push(["硬盘" B_Index, YingJianObj["硬盘" B_Index]["型号"] " (" Ceil(YingJianObj["硬盘" B_Index]["大小"]) " GB) " YingJianObj["硬盘" B_Index]["类型"] " " YingJianObj["硬盘" B_Index]["分区"], 180])
+  Array := StrSplit(Trim(YingJianObj["硬盘" B_Index]["分区"], " `r`n`t"), " ", " `r`n`t")
+  loop % Array.Length()
+  {
+    ;msgbox % Array[A_index] " - " A_index
+    tmps .= Array[A_index] " " CF_DriveGetFileSystem(Array[A_index]) " " CF_DriveGetCapacity(Array[A_index]) " Gb☆"
+  }
+	A.Push(["硬盘" B_Index, YingJianObj["硬盘" B_Index]["型号"] " (" Ceil(YingJianObj["硬盘" B_Index]["大小"]) " GB)☆" YingJianObj["硬盘" B_Index]["类型"] "☆" tmps, 180])
+  A.Push(["", YingJianObj["硬盘" B_Index]["分区信息二"], 180])
 	B_Index ++
 }
+
 B_Index := 1
 while IsObject(YingJianObj["声卡" B_Index])
 {
 	A.Push(["声卡" B_Index, YingJianObj["声卡" B_Index]["名称"], 180])
 	B_Index ++
 }
-A.Push(["BIOS", YingJianObj["BIOS"]["制造商"] " " YingJianObj["BIOS"]["版本号"], 180])
 B_Index := 1
 while IsObject(YingJianObj["显卡" B_Index])
 {
-	A.Push(["显卡" B_Index, YingJianObj["显卡" B_Index]["名称"] " " YingJianObj["显卡"]["版本号"], 180])
+	A.Push(["显卡" B_Index, YingJianObj["显卡" B_Index]["名称"] "☆" YingJianObj["显卡"]["版本号"], 180])
 	B_Index ++
 }
 B_Index := 1
 while IsObject(YingJianObj["GPU" B_Index])
 {
-  A.Push(["GPU" B_Index, YingJianObj["GPU" B_Index]["名称"] " " YingJianObj["GPU" B_Index]["宽"] "×" YingJianObj["GPU" B_Index]["高"], 180])
+  A.Push(["GPU" B_Index, YingJianObj["GPU" B_Index]["名称"] "☆" YingJianObj["GPU" B_Index]["宽"] "×" YingJianObj["GPU" B_Index]["高"] "☆" YingJianObj["GPU" B_Index]["版本"] "☆" YingJianObj["GPU" B_Index]["版本时间"], 180])
 	B_Index ++
 }
-A.Push(["网络适配器1", YingJianObj["网络适配器1"]["名称"]  " (" Ceil(YingJianObj["网络适配器1"]["speed"]) " MB) " YingJianObj["网络适配器1"]["显示名称"], 180, "网络连接"])
+B_Index := 1
+while IsObject(YingJianObj["网络适配器" B_Index])
+{
+  A.Push(["网络适配器" B_Index, YingJianObj["网络适配器" B_Index]["名称"] " (" Ceil(YingJianObj["网络适配器" B_Index]["speed"]) " MB)☆" YingJianObj["网络适配器" B_Index]["激活状态"] "☆" YingJianObj["网络适配器" B_Index]["显示名称"], 180, "网络连接"])
+	B_Index ++
+}
 B_Index := 1
 while IsObject(YingJianObj["打印机" B_Index])
 {
@@ -369,7 +531,7 @@ If (NT6) {
     Gui Font, s10 cBlack, Lucida Console
 }
 
-Gui Add, ListView, hWndhLV vLV x-1 y48 w690 h339 LV0x4000, 名称|信息|预设动作
+Gui Add, ListView, hWndhLV vLV x-1 y48 w810 h339 LV0x4000, 名称|信息|预设动作
 If (!NT6) {
     ; Increase row height on Windows XP
     LV_SetImageList(DllCall("ImageList_Create", "Int", 2, "Int", 20, "UInt", 0x18, "Int", 1, "Int", 1, "Ptr"), 1)
@@ -378,7 +540,7 @@ If (!NT6) {
 Gui Font
 
 ; Footer area
-Gui Add, TreeView, hWndhTV x-1 y386 w690 h48 BackgroundF1F5FB Disabled 
+Gui Add, TreeView, hWndhTV x-1 y386 w810 h48 BackgroundF1F5FB Disabled 
 Gui Font, s9, Segoe UI
 Gui Add, Edit, hWndhEdtSearch vSearch gSearch x10 y398 w186 h23 +0x2000000 ; WS_CLIPCHILDREN
 DllCall("SendMessage", "Ptr", hEdtSearch, "UInt", 0x1501, "Ptr", 1, "WStr", "查找", "Ptr") ; Hint text
@@ -386,7 +548,7 @@ DllCall("SetParent", "Ptr", hPicSearch, "Ptr", hEdtSearch)
 WinSet Style, -0x40000000, ahk_id %hPicSearch% ; -WS_CHILD
 ControlFocus,, ahk_id %hEdtSearch%
 
-Gui Show, w688 h432, 系统和硬件信息
+Gui Show, w820 h432, 系统和硬件信息
 
 Menu ContextMenu, Add, 复制`tCtrl+C, MenuHandler
 Menu ContextMenu, Icon, 1&, shell32.dll, 135
@@ -431,7 +593,8 @@ ShowVariables(Filter:= "") {
     }
     GuiControl +Redraw, SysListView321
     LV_ModifyCol(1, 170)
-    LV_ModifyCol(2, 430)
+    LV_ModifyCol(2, 470)
+    LV_ModifyCol(3, 140)
 }
 
 GuiContextMenu:
@@ -576,6 +739,7 @@ MSFT_PhysicalDisk()
 		for objItem in ComObjGet("winmgmts:\root\Microsoft\Windows\Storage").ExecQuery("SELECT * FROM MSFT_PhysicalDisk") {
 			DiskType[A_Index, "FriendlyName"] := objItem.FriendlyName
 			DiskType[A_Index, "MediaType"]    := MediaType[objItem.MediaType]
+      ;msgbox % objItem.FriendlyName
 		}
 		return DiskType
 	}
@@ -701,4 +865,52 @@ class Computer
         DllCall( "CloseHandle",        Ptr,hStdOutRd                     )
         return sOutput
     }
+}
+
+CF_DriveGetCapacity(uPath)
+{
+  DriveGet, OutputVar, Capacity, % uPath "\"
+  return Floor(OutputVar / 1024)
+}
+
+CF_DriveGetFileSystem(uPath)
+{
+  DriveGet, OutputVar, FileSystem, % uPath "\"
+  return OutputVar
+}
+
+GetManufacturerName(manufacturerBytes) {
+    if (manufacturerBytes.MaxIndex() < 2)
+        return ""
+    byte1 := manufacturerBytes[1]
+    byte2 := manufacturerBytes[2]
+    letter1 := Chr(((byte1 >> 2) & 0x1F) + 65)
+    letter2 := Chr((((byte1 & 0x03) << 3) | ((byte2 >> 5) & 0x07)) + 65)
+    letter3 := Chr((byte2 & 0x1F) + 65)
+    return letter1 . letter2 . letter3
+}
+
+EDIDBytesToString(bytes) {
+    str := ""
+    for index, byte in bytes {
+        if (byte = 0)
+            break
+        if (byte >= 32 && byte <= 126)
+            str .= Chr(byte)
+    }
+    return str
+}
+
+ScreenResolution_Get(Disp:=0) {        ; v0.90 By SKAN on D36I/D36M @ tiny.cc/screenresolution
+  Local DM, N:=VarSetCapacity(DM,220,0) 
+  Return DllCall("EnumDisplaySettingsW", (Disp=0 ? "Ptr" : "WStr"),Disp, "Int",-1, "Ptr",&DM)=0 ? ""
+     : Format("{:}x{:}@{:}Hz({:}-bit)", NumGet(DM,172,"UInt"),NumGet(DM,176,"UInt"),NumGet(DM,184,"UInt"), NumGet(DM,168,"UInt")) 
+}
+
+ScreenResolution_List(Disp:=0) {       ; v0.90 By SKAN on D36I/D36M @ tiny.cc/screenresolution
+  Local DM, N:=VarSetCapacity(DM,220,0), L:="", DL:=","
+  While DllCall("EnumDisplaySettingsW", (Disp=0 ? "Ptr" : "WStr"),Disp, "Int",A_Index-1, "Ptr",&DM)
+    If ( NumGet(DM,168,"UInt")=32 && NumGet(DM,184,"UInt")>59)
+      L.=Format("{:}x{:}@{:}" . DL, NumGet(DM,172,"UInt"),NumGet(DM,176,"UInt"),NumGet(DM,184,"UInt")) 
+  Return RTrim(L,DL) 
 }

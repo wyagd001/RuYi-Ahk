@@ -1,5 +1,6 @@
-﻿;|2.7|2024.07.14|1643
+﻿;|2.7|2026.10.14|1643，1644
 Arg := A_Args[1]
+DllCall("SetThreadDpiAwarenessContext", "ptr", -3, "ptr")
 SysGet, MonitorNum, MonitorCount
 if (MonitorNum = 2)
 {
@@ -9,7 +10,7 @@ if (MonitorNum = 2)
   SysGet, Monitor2, Monitor, 2
   Monitor2_Width := Monitor2Right - Monitor2Left
   Monitor2_Height := Monitor2Bottom - Monitor2Top
-	if (Monitor1_Width = A_ScreenWidth)
+	if (Monitor1Left = 0 && Monitor1Top = 0)
 	{
 		主屏幕_宽 := Monitor1_Width
 		主屏幕_高 := Monitor1_Height
@@ -25,7 +26,7 @@ if (MonitorNum = 2)
     副屏幕_上 := Monitor2Top
     副屏幕_下 := Monitor2Bottom
 	}
-	else if (Monitor2_Width = A_ScreenWidth)
+	else if (Monitor2Left = 0 && Monitor2Top = 0)
 	{
 		主屏幕_宽 := Monitor2_Width
 		主屏幕_高 := Monitor2_Height
@@ -42,6 +43,7 @@ if (MonitorNum = 2)
     副屏幕_下 := Monitor1Bottom
 	}
 }
+
 if (Arg = "主")
   gosub movetoprimary
 else if (Arg = "副")
@@ -61,5 +63,4 @@ CoordMode, Mouse, Screen
 vx := (副屏幕_左 + 副屏幕_右) // 2, vy := (副屏幕_下 + 副屏幕_上) // 2
 MouseMove, % vx, % vy
 ;msgbox % vx "|" vy "|" 副屏幕_左 "|" 副屏幕_上 "|" 副屏幕_右 "|" 副屏幕_下
-sleep 1000
 return

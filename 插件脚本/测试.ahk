@@ -1,4 +1,8 @@
 ﻿OnMessage(0x4a, "Receive_WM_COPYDATA")
+
+DriveGet, Tmp_Str, List
+Loop % Strlen(Tmp_Str) ; Ctrl+Alt+C, D, E  打开盘符
+	HotKey, % "#!" Chr(A_Index+66), ExploreDrive
 return
 
 /*
@@ -42,3 +46,9 @@ q::
 ListLines
 return
 */
+
+ExploreDrive:
+StringRight Drv, A_THISHOTKEY, 1
+ifExist %Drv%:\
+	Run %Drv%:\
+Return

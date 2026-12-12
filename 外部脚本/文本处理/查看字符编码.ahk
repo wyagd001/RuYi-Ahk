@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1092
+﻿;|1.0|2023.07.01|1092
 #SingleInstance force
 CandySel := A_Args[1]
 ; 1092

@@ -1,7 +1,8 @@
-﻿;|2.7|2024.07.11|1112
+﻿;|1.0|2024.07.11|1112
 #Include <WinHttp>
 #SingleInstance force
 CandySel := A_Args[1]
+;CandySel := "apple"
 有道网络翻译:
 	Youdao_keyword := Trim(CandySel, " `t`r`n")
 	If !Youdao_keyword                          ;如果粘贴板里面没有内容，则判断是否有窗口定义

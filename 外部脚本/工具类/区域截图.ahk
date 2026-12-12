@@ -1,6 +1,7 @@
-﻿;|2.9|2024.12.29|1530
+﻿;|2.4|2024.12.29|1530
 #Include <Ruyi>
 #Include <AutoXYWH>
+A_RuYiDir := RuYi_GetRuYiDir()
 区域选择方式 = 1
 iDraw := 0
 pToken := Gdip_Startup()
@@ -40,8 +41,8 @@ if(区域选择方式 = 1)
 	aRect := selobj.x "|" selobj.y "|" selobj.w "|" selobj.h
 
 	;~ ;快门声音
-	IfExist, %A_ScriptDir%\..\..\脚本图标\shutter.wav
-		SoundPlay, %A_ScriptDir%\..\..\脚本图标\shutter.wav
+	IfExist, %A_RuYiDir%\脚本图标\shutter.wav
+		SoundPlay, %A_RuYiDir%\脚本图标\shutter.wav
 
 	;Tooltip %aRect%
 	sleep,100
@@ -86,8 +87,8 @@ else if(区域选择方式 = 2)
 						Swap(MY, MYend)
 
 					aRect :=  MX "|" MY "|" w "|" h
-					IfExist, %A_ScriptDir%\..\..\脚本图标\shutter.wav
-						SoundPlay, %A_ScriptDir%\..\..\脚本图标\shutter.wav
+					IfExist, %A_RuYiDir%\脚本图标\shutter.wav
+						SoundPlay, %A_RuYiDir%\脚本图标\shutter.wav
 					Gui, Destroy
 					;Gui, Font, s10
 					;Gui, Add, Text, , >>>>选定的区域已经截图，回车继续
@@ -121,7 +122,7 @@ Gui, Add, Button, xp+75 yp gopenpFolder w60, 默认目录
 Gui Show
 if A_OSVersion in Win_7,Win_8,Win_8.1
 	GuiControl, Disable, ocr
-if !fileexist(A_ScriptDir "\..\..\引用程序\其它资源\leptonica_util") or !fileexist(A_ScriptDir "\..\..\引用程序\其它资源\tesseract")
+if !fileexist(A_RuYiDir "\引用程序\其它资源\leptonica_util") or !fileexist(A_RuYiDir "\引用程序\其它资源\tesseract")
 	GuiControl, Disable, ocr2
 Return
 
@@ -174,15 +175,15 @@ GetRelativeCursorPos(HWND, ByRef X, ByRef Y) {
 }
 
 openpFolder:
-run % A_ScriptDir "\..\..\截图目录"
+run % A_RuYiDir "\截图目录"
 return
 
 save:
 gui, submit, NoHide
 if jtfn
-	JTFilePath := A_ScriptDir "\..\..\截图目录\" SafeFileName(jtfn) ".png"
+	JTFilePath := A_RuYiDir "\截图目录\" SafeFileName(jtfn) ".png"
 else
-	JTFilePath := A_ScriptDir "\..\..\截图目录\区域截图_" A_Now ".png"
+	JTFilePath := A_RuYiDir "\截图目录\区域截图_" A_Now ".png"
 if FileExist(JTFilePath)
 {
 	msgbox, 51, 警告, % "文件已存在, 是否覆盖?"
@@ -236,17 +237,17 @@ Return
 OCR2:
 JTFilePath := A_temp "\Vis2_123.bmp"
 Gdip_SaveBitmapToFile(pBitmap, JTFilePath)
-B_Autohotkey := A_ScriptDir "\..\..\引用程序\" (A_PtrSize = 8 ? "AutoHotkeyU64.exe" : "AutoHotkeyU32.exe")
-run %B_Autohotkey% "%A_ScriptDir%\..\文件处理\本地OCR(Vis2).ahk" "%JTFilePath%"
+B_Autohotkey := A_RuYiDir "\引用程序\" (A_PtrSize = 8 ? "AutoHotkeyU64.exe" : "AutoHotkeyU32.exe")
+run %B_Autohotkey% "%A_RuYiDir%\外部脚本\文件处理\本地OCR(Vis2).ahk" "%JTFilePath%"
 ;run %B_Autohotkey% "%A_ScriptDir%\PaddleOCR_身份证识别验证.ahk" "%JTFilePath%" "%quyujt%"
-;AutoHotkey64 := A_ScriptDir "\..\..\引用程序\2.0\AutoHotkey64.exe"
+;AutoHotkey64 := A_RuYiDir "\引用程序\2.0\AutoHotkey64.exe"
 ;run %AutoHotkey64% "%A_ScriptDir%\RapidOcrOnnx.ahk2" "%JTFilePath%" "%quyujt%"
 return
 
 QRcodeReader:
 JTFilePath := A_temp "\ewm_123.png"
 Gdip_SaveBitmapToFile(pBitmap, JTFilePath)
-QRText := RunCmd(A_ScriptDir "\..\..\引用程序\x32\ewm.exe """ JTFilePath """")
+QRText := RunCmd(A_RuYiDir "\引用程序\x32\ewm.exe """ JTFilePath """")
 GuiText(QRText, "区域截图 - 二维码识别结果")
 return
 

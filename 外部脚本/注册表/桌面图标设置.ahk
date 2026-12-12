@@ -1,4 +1,4 @@
-﻿;|2.2|2023.08.06|1002
+﻿;|1.0|2023.08.06|1002
 ; HKEY_CURRENT_USER 不同用户加载的配置文件是不同
 ; 例如 管理员加载的是 C:\Users\Administrator\NTUSER.DAT 另一个账户加载的是 C:\Users\张华\NTUSER.DAT
 ; 以管理员权限运行时不会对当前普通用户的配置进行更改

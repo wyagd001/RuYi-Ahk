@@ -1,9 +1,10 @@
-﻿;|2.7|2024.07.11|1528
+﻿;|2.4|2025.09.29|1528
 #Include <Ruyi>
 #Include <WinHttp>
 SetFormat, float, 10.4
 CandySel := A_Args[1]
-;CandySel := "000001"
+if !CandySel
+  CandySel := "000001"
 Tmp_Obj := Gupiao(CandySel)
 Tmp_涨幅 := Tmp_Obj["涨幅"]
 Tmp_价格 := Tmp_Obj["价格"]

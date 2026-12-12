@@ -1,4 +1,4 @@
-﻿;|2.0|2023.07.01|1308
+﻿;|1.9|2023.07.01|1308
 #SingleInstance force
 Menu, Tray, UseErrorLevel
 Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\e77f.ico"

@@ -1,7 +1,9 @@
-﻿;|2.7|2024.06.06|1612
+﻿;|2.7|2026.06.06|1612
 ; 来源网址: https://www.autohotkey.com/boards/viewtopic.php?f=6&t=84585
-#Persistent
 #SingleInstance
+#Persistent
+Windy_CurWin_Class := A_Args[1]
+Windy_CurWin_Id := A_Args[2]
 
 Tiptext =
 (
@@ -20,8 +22,16 @@ WinClass1 := "ahk_class XLMAIN"
 WinClass2 := "ahk_class OpusApp"
 ComStr1 := "Excel.Application"
 ComStr2 := "Ket.Application"
-Cur_WinClass := WinClass2
-Cur_ComStr := ComStr2
+if (Windy_CurWin_Class = "XLMAIN")
+{
+  Cur_WinClass := WinClass1
+  Cur_ComStr := ComStr2
+}
+else if (Windy_CurWin_Class = "OpusApp")
+{
+  Cur_WinClass := WinClass2
+  Cur_ComStr := ComStr2
+}
 
 Menu, Tray, NoStandard
 Menu, tray,add,  ExcelHelpLine
@@ -94,6 +104,7 @@ if hwnd:=WinActive(Cur_WinClass)
 	try
 	{
 		c:=xl.selection.rows.count  ; counts the lines of the selection
+    ;tooltip % c
 		y1:=xl.ActiveWindow.ActivePane.PointsToScreenPixelsY(xl.selection.offset(c,0).top) ; screen position of the selection shifted by its number of lines
 		WinGetPos, x, Cy, Width, Height, ahk_id %hwnd%
 		ControlGetFocus, WhichControl, ahk_id %hwnd%
@@ -231,4 +242,8 @@ return
 Pause:
 Pause 
 WinActivate, % Cur_WinClass
+return
+
+#!q::
+Menu, Tray, show
 return

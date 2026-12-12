@@ -1,4 +1,59 @@
-﻿; VA v2.3
+﻿/*
+很多 VistaAudio 函数都有 device_desc 参数。文档里给出的形式包括：
+
+playback：默认播放设备。
+capture：默认录音设备。
+playback:1：第一个播放设备。
+nvidia:2：名称包含 nvidia 的第二个设备。
+设备 ID 或设备指针。
+*/
+;msgbox % h:=VA_GetDevice()
+;msgbox % VA_GetDeviceName(h)
+;ObjRelease(h)
+;msgbox % h:=VA_GetDevice("playback:1")
+;msgbox % VA_GetDeviceName(h)
+;msgbox % h:=VA_GetDevice("playback:3")
+;msgbox % VA_GetDeviceName(h)
+;VA_GetAudioMeter() 可以拿到音频峰值接口，用来读取当前播放或录音设备的峰值。站内已有相关示例，这里给出最小思路：循环取峰值，峰值大于某个阈值就认为正在发声。
+;切换默认音频设备
+
+/*
+VA_SetDefaultEndpoint(device_desc, role) 可以设置默认音频端点。文档里说明角色值有三个：
+
+0：eConsole，也就是 Windows 里常说的默认设备。
+1：eMultimedia。
+2：eCommunications，也就是默认通信设备。
+; 将名称中包含 Speakers 的设备设为默认播放设备
+VA_SetDefaultEndpoint("Speakers", 0)
+; 将名称中包含 Headset 的设备设为默认通信设备
+VA_SetDefaultEndpoint("Headset", 2)
+*/
+;VA_SetDefaultEndpoint("扬声器", 0)
+;VA_SetDefaultEndpoint("HISENSE (NVIDIA High Definition Audio)", 0)
+;F1::setWindowVol("ahk_Class QQPlayer Window","+15")
+;F2::setWindowVol("ahk_Class QQPlayer Window","-15")
+
+setWindowVol(winName:="a",vol:="n"){
+  if (vol=="n")
+    return
+  winGet,winPid,PID,% winName
+  if !(volume:=VA_GetISimpleAudioVolume(winPid))
+    return
+  vsign:=subStr(vol,1,1)
+  if (vsign="+"||vsign="-") {
+    vol:=subStr(vol,2),vol/=100
+    
+    VA_ISimpleAudioVolume_GetMasterVolume(volume,cvol)
+    if (vsign="+")
+      vol:=cvol+vol>1?1:cvol+vol
+    else if (vsign="-")
+      vol:=cvol-vol<0?0:cvol-vol
+  } else
+    vol/=100
+  VA_ISimpleAudioVolume_SetMasterVolume(volume,vol),objRelease(volume)
+}
+
+; VA v2.3
 
 ;
 ; MASTER CONTROLS

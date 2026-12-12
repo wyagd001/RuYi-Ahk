@@ -1,12 +1,13 @@
-﻿;|2.9|2024.01.08|1212
+﻿;|1.5|2024.01.08|1212
 #Include <Ruyi>
 CandySel := A_Args[1]
-IniMenuInifile := A_ScriptDir "\..\配置文件\外部脚本\Ini_收藏夹.ini"
+A_RuYiDir := RuYi_GetRuYiDir()
+IniMenuInifile := A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹.ini"
 if !fileexist(IniMenuInifile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
-CurrentWebBrowserOpen_IniFile := A_ScriptDir "\..\配置文件\外部脚本\运行选中的文本.ini"
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\Ini_收藏夹_默认配置.ini", % IniMenuInifile
+CurrentWebBrowserOpen_IniFile := A_RuYiDir "\配置文件\外部脚本\运行选中的文本.ini"
 if !fileexist(CurrentWebBrowserOpen_IniFile)
-  FileCopy % A_ScriptDir "\..\..\配置文件\外部脚本\运行选中的文本_默认配置.ini", % CurrentWebBrowserOpen_IniFile
+  FileCopy % A_RuYiDir "\配置文件\外部脚本\运行选中的文本_默认配置.ini", % CurrentWebBrowserOpen_IniFile
 
 IniMenuobj := ini2obj(IniMenuInifile)
 show_obj(IniMenuobj)

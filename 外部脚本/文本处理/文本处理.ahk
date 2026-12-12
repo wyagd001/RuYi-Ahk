@@ -1,4 +1,4 @@
-﻿;|2.8|2024.10.06|1242
+﻿;|1.7|2026.10.06|1242
 #SingleInstance force
 Menu, Tray, UseErrorLevel
 Menu, Tray, Icon, % A_ScriptDir "\..\..\脚本图标\如意\e982.ico"
@@ -274,9 +274,10 @@ else if (comm = "提取行中内容")
 }
 else if (comm = "按条件提取删除行")
 {
-	commmode("条件模式:", "行号:",, "enable", "enable")
-	GuiControl,, myedit1, `n按行号提取`n`n删除空白行`n删除重复行`n提取重复行`n每隔n行提取`n每隔n行删除
+	commmode("条件模式:", "行号:", "合并分隔符", "enable", "enable", "enable")
+	GuiControl,, myedit1, `n按行号提取`n`n删除空白行`n删除重复行`n提取重复行`n每隔n行提取`n每隔n行删除`n每隔n行合并
 	GuiControl,, myedit2, `n奇数`n`n偶数`n1,2,3,7,8,9`n4❤❤❤每隔n行(指定行数)
+  GuiControl,, myedit3, |
 }
 else if (comm = "英文标点改中文")
 {
@@ -959,6 +960,35 @@ Else if (myedit1 = "每隔n行删除")
     else
       newStr .= A_LoopField "`n"
 	}
+}
+Else if (myedit1 = "每隔n行合并")
+{
+  myedit2 := SubStr(myedit2, 1, (pos := InStr(myedit2, "❤❤❤")) ? pos - 1 : 50)
+  if !myedit3
+    myedit3 := " "
+  ;msgbox % myedit2
+    newStr := ""
+    lineCount := 0
+    tempLine := ""
+    
+    Loop, Parse, oldtxt, `r, `n
+    {
+        line := A_LoopField
+        if (lineCount > 0)
+            tempLine .= myedit3  ; 行之间用空格连接，你可以改成逗号、制表符等
+        tempLine .= line
+        lineCount++
+        ;msgbox % tempLine
+        if (lineCount >= myedit2)
+        {
+            newStr .= tempLine "`n"
+            tempLine := ""
+            lineCount := 0
+        }
+    }
+    ; 处理剩下不足n行的尾巴
+    if (tempLine != "")
+        newStr .= tempLine
 }
 t2.SetText(newStr)
 return

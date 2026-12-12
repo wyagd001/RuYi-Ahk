@@ -1,15 +1,12 @@
-﻿;|3.0|2025.08.16|1424
+﻿;|2.3|2025.08.16|1424
 #Include <Ruyi>
 #Include <OpenedFolder>
 #SingleInstance force
+A_RuYiDir := RuYi_GetRuYiDir()
 CandySel := A_Args[1]
-IniRead, notepad2, %A_ScriptDir%\..\..\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
+IniRead, notepad2, %A_RuYiDir%\配置文件\如一.ini, 其他程序, notepad2, Notepad.exe
 if InStr(notepad2, "%A_ScriptDir%")
-{
-	RY_Dir := Deref("%A_ScriptDir%")
-	RY_Dir := SubStr(RY_Dir, 1, InStr(RY_Dir, "\", 0, 0, 2) - 1)
-	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", RY_Dir)
-}
+	notepad2 := StrReplace(notepad2, "%A_ScriptDir%", A_RuYiDir)
 
 if (CandySel = "")
 	exitapp
