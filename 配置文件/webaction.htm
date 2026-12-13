@@ -247,7 +247,7 @@ function onSearch(obj){     //js函数开始
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1413,ccdd:1413})">1413</a></td><td>如意设置</td><td>显示如意的设置界面</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1414,ccdd:1414})">1414</a></td><td>定时管理</td><td>自动运行动作的管理界面(启动跟随,定时动作,监控剪贴板,监控文件夹,监控窗口)</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1415,ccdd:1415})">1415</a></td><td>窗口进程目录</td><td>打开窗口进程文件所在的目录(避免 QTTabBar 打开新窗口)</td><td>当前活动窗口</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1416,ccdd:1416})">1416</a></td><td>移动鼠标</td><td>移动鼠标到指定坐标并点击鼠标左键</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1416,ccdd:1416})">1416</a></td><td>点击鼠标</td><td>移动鼠标到指定坐标并点击鼠标左键</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1417,ccdd:1417})">1417</a></td><td>屏蔽键盘</td><td>临时屏蔽键盘按键</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1418,ccdd:1418})">1418</a></td><td>CMD</td><td>标准用户下以管理员权限打开 CMD</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1419,ccdd:1419})">1419</a></td><td>UAC</td><td>打开 UAC 通知管理(拉到最底部只是关闭 UAC 通知, 并不是关闭 UAC)</td><td>无条件执行</td></tr>
@@ -341,7 +341,7 @@ function onSearch(obj){     //js函数开始
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1554,ccdd:1554})">1554</a></td><td>天气</td><td>利用免费的天气api显示当天气温</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1555,ccdd:1555})">1555</a></td><td>农历时间</td><td>显示农历时间</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1557,ccdd:1557})">1557</a></td><td>关闭窗口</td><td>关闭当前鼠标下的窗口</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1558,ccdd:1558})">1558</a></td><td>移动窗口</td><td>移动当前鼠标下的窗口</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1558,ccdd:1558})">1558</a></td><td>移动窗口</td><td>移动当前鼠标下的窗口到指定位置(x|y|w|h)</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1559,ccdd:1559})">1559</a></td><td>语音动作</td><td>开始语音识别(使用 webview2 打开 Bing),按说出的动作名称执行动作</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1560,ccdd:1560})">1560</a></td><td>输入法指示</td><td>工具: 在鼠标旁边显示当前窗口输入法状态(A, 中, 英)</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1561,ccdd:1561})">1561</a></td><td>检测更新</td><td>检测如意主程序更新</td><td>无条件执行</td></tr>
@@ -395,8 +395,8 @@ function onSearch(obj){     //js函数开始
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1635,ccdd:1635})">1635</a></td><td>右上屏幕</td><td>窗口移到屏幕右上角(1/4)</td><td>当前活动窗口</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1636,ccdd:1636})">1636</a></td><td>左下屏幕</td><td>窗口移到屏幕左下角(1/4)</td><td>当前活动窗口</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1637,ccdd:1637})">1637</a></td><td>右下屏幕</td><td>窗口移到屏幕右下角(1/4)</td><td>当前活动窗口</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1643,ccdd:1643})">1643</a></td><td>主屏幕</td><td>双屏幕时将光标移动到主屏幕</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1644,ccdd:1644})">1644</a></td><td>副屏幕</td><td>双屏幕时将光标移动到副屏幕</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1643,ccdd:1643})">1643</a></td><td>主屏幕</td><td>双屏幕时将鼠标光标移动到主屏幕</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1644,ccdd:1644})">1644</a></td><td>副屏幕</td><td>双屏幕时将鼠标光标移动到副屏幕</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1645,ccdd:1645})">1645</a></td><td>动态桌面</td><td>使用 WebView2 打开指定网页文件实现动态桌面的效果</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1647,ccdd:1647})">1647</a></td><td>透明</td><td>将窗口中的指定颜色透明</td><td>当前活动窗口</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1648,ccdd:1648})">1648</a></td><td>取消透明</td><td>取消窗口中的指定颜色透明</td><td>当前活动窗口</td></tr>
@@ -470,18 +470,19 @@ function onSearch(obj){     //js函数开始
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1755,ccdd:1755})">1755</a></td><td>投影</td><td>设置双显示器的显示模式(参数:仅第一屏幕,复制,扩展,仅第二屏幕,切换)</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1758,ccdd:1758})">1758</a></td><td>正则测试</td><td>V1 版本的正则测试</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1759,ccdd:1759})">1759</a></td><td>正则测试</td><td>V2 版本的正则测试</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5000,ccdd:5000})">5000</a></td><td>趣词</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5001,ccdd:5001})">5001</a></td><td>InoReader</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5002,ccdd:5002})">5002</a></td><td>Ahk 社区</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5003,ccdd:5003})">5003</a></td><td>regdict</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5004,ccdd:5004})">5004</a></td><td>Ahk论坛</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5005,ccdd:5005})">5005</a></td><td>Bing</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5006,ccdd:5006})">5006</a></td><td>B站</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5007,ccdd:5007})">5007</a></td><td>Github</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5008,ccdd:5008})">5008</a></td><td>foobar</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5009,ccdd:5009})">5009</a></td><td>我的github</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5010,ccdd:5010})">5010</a></td><td>Lexikos</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5011,ccdd:5011})">5011</a></td><td>网易云</td><td>以当前浏览器打开动作中指定的网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:1760,ccdd:1760})">1760</a></td><td>注册提示</td><td>如意未注册时弹出提示(可在定时中取消)</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5000,ccdd:5000})">5000</a></td><td>趣词</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5001,ccdd:5001})">5001</a></td><td>InoReader</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5002,ccdd:5002})">5002</a></td><td>Ahk 社区</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5003,ccdd:5003})">5003</a></td><td>regdict</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5004,ccdd:5004})">5004</a></td><td>Ahk论坛</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5005,ccdd:5005})">5005</a></td><td>Bing</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5006,ccdd:5006})">5006</a></td><td>B站</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5007,ccdd:5007})">5007</a></td><td>Github</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5008,ccdd:5008})">5008</a></td><td>foobar</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5009,ccdd:5009})">5009</a></td><td>我的github</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5010,ccdd:5010})">5010</a></td><td>Lexikos</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5011,ccdd:5011})">5011</a></td><td>网易云</td><td>以当前浏览器打开动作中指定的网址@网址</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5012,ccdd:5012})">5012</a></td><td>主脚本目录</td><td>使用资源管理器以新窗口方式打开动作中指定目录@自定义文件夹</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5013,ccdd:5013})">5013</a></td><td>帮助目录</td><td>使用资源管理器以新窗口方式打开动作中指定目录@自定义文件夹</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5014,ccdd:5014})">5014</a></td><td>脚本收集</td><td>使用资源管理器以新窗口方式打开动作中指定目录@自定义文件夹</td><td>无条件执行</td></tr>
@@ -508,41 +509,11 @@ function onSearch(obj){     //js函数开始
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5066,ccdd:5066})">5066</a></td><td>透明10%</td><td>将当前窗口透明度设为 10%</td><td>当前活动窗口</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5067,ccdd:5067})">5067</a></td><td>ToDesk</td><td>运行 ToDesk@自定义程序</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5069,ccdd:5069})">5069</a></td><td>同步如意_11</td><td>左侧文件夹同步到右侧(左→右)</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5070,ccdd:5070})">5070</a></td><td>任务管理器</td><td>打开旧版任务管理器(Win11 22631)</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5071,ccdd:5071})">5071</a></td><td>系统属性</td><td>打开系统属性界面(高级系统设置)第三个选项卡</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5072,ccdd:5072})">5072</a></td><td>系统属性</td><td>打开系统属性界面(高级系统设置)第三个选项卡</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5073,ccdd:5073})">5073</a></td><td>系统属性</td><td>打开系统属性界面(高级系统设置)第三个选项卡</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5070,ccdd:5070})">5070</a></td><td>任务管理器</td><td>打开旧版任务管理器(Win11 22631)@系统程序</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5071,ccdd:5071})">5071</a></td><td>系统属性</td><td>打开系统属性界面(高级系统设置)第三个选项卡@控制面板</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5072,ccdd:5072})">5072</a></td><td>系统属性</td><td>打开系统属性界面(高级系统设置)第三个选项卡@控制面板</td><td>无条件执行</td></tr>
+<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5073,ccdd:5073})">5073</a></td><td>系统属性</td><td>打开系统属性界面(高级系统设置)第三个选项卡@控制面板</td><td>无条件执行</td></tr>
 <tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5074,ccdd:5074})">5074</a></td><td>ATGUI</td><td>打开 D:\Program Files\AnyTXT Searcher\ATGUI.exe</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5075,ccdd:5075})">5075</a></td><td>剪贴板至桌面</td><td>剪贴板内容保存为桌面的文件(支持文本和图片)</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5076,ccdd:5076})">5076</a></td><td>SQLite Database Browser 2.0 b1</td><td>打开 F:\Program Files\File Maneger\sqlitebrowser_200_b1_win\SQLite Database Browser 2.0 b1.exe</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5077,ccdd:5077})">5077</a></td><td>启动服务</td><td>尝试修复网络中看不到其他计算机的问题</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5078,ccdd:5078})">5078</a></td><td>启动服务</td><td>尝试修复网络中看不到其他计算机的问题</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5079,ccdd:5079})">5079</a></td><td>启动服务</td><td>尝试修复网络中看不到其他计算机的问题</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5080,ccdd:5080})">5080</a></td><td>矮山</td><td>打开 H:\备份\矮山\</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5081,ccdd:5081})">5081</a></td><td>ToDesk</td><td>运行 ToDesk@自定义程序</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5082,ccdd:5082})">5082</a></td><td>小众软件</td><td>打开 https://meta.appinn.net/</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5083,ccdd:5083})">5083</a></td><td>银行记录框架</td><td>打开 G:\资料\每天更新\银行记录框架.xls</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5084,ccdd:5084})">5084</a></td><td>每天更新</td><td>打开 G:\资料\每天更新</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5085,ccdd:5085})">5085</a></td><td>网络适配器</td><td>使用资源管理器以新窗口方式打开网络适配器</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5086,ccdd:5086})">5086</a></td><td>搜索开始菜单</td><td>使用文件名搜索开始菜单文件夹中的文件</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5087,ccdd:5087})">5087</a></td><td>启动桂林银行服务</td><td>启动桂林银行服务</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5088,ccdd:5088})">5088</a></td><td>启动邮政银行服务</td><td>启动邮政银行服务</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5089,ccdd:5089})">5089</a></td><td>主面板</td><td>显示如意的 Ahk 主窗口最近执行的行界面</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5090,ccdd:5090})">5090</a></td><td>同步文件夹</td><td>打开 H:\备份\同步文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5094,ccdd:5094})">5094</a></td><td>360配置</td><td>打开 AppData 目录下的 360se 文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5095,ccdd:5095})">5095</a></td><td>Edge配置</td><td>打开 AppData 目录下的 Edge 文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5096,ccdd:5096})">5096</a></td><td>Chrome配置</td><td>打开 AppData 目录下的 chrome 配置文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5097,ccdd:5097})">5097</a></td><td>月提醒</td><td>每月提醒记录基金月记录</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5098,ccdd:5098})">5098</a></td><td>周提醒</td><td>每周提醒记录基金月记录</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5099,ccdd:5099})">5099</a></td><td>清理托盘</td><td>清理强制结束进程后残留的系统托盘图标</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5101,ccdd:5101})">5101</a></td><td>同步Music</td><td>左侧文件夹同步到右侧(10→11)</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5102,ccdd:5102})">5102</a></td><td>同步如意</td><td>Win11百度同步文件夹同步到Win10百度同步文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5103,ccdd:5103})">5103</a></td><td>同步如意(11)</td><td>Win11本地同步到百度文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5104,ccdd:5104})">5104</a></td><td>同步如意(11)</td><td>Win11百度同步文件夹同步到本地</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5105,ccdd:5105})">5105</a></td><td>同步如意(10)</td><td>Win10本地同步到百度文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5106,ccdd:5106})">5106</a></td><td>同步如意(10)</td><td>Win10百度同步文件夹同步到本地</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5107,ccdd:5107})">5107</a></td><td>同步如意</td><td>Win10百度同步文件夹同步到Win11百度同步文件夹</td><td>无条件执行</td></tr>
-<tr><td><a href="javascript:;" onclick="javascript:post('/runCmd', {aabb:5110,ccdd:5110})">5110</a></td><td>向下滚轮</td><td>向下转动鼠标滚轮</td><td>无条件执行</td></tr>
 </table>
 </body>
 </html>

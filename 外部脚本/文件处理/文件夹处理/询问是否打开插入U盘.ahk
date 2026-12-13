@@ -1,7 +1,7 @@
-;|3.0|2025.09.14|1739
+ï»¿;|3.0|2025.09.14|1739
 CandySel := A_Args[1]
 
-if (MsgBox("ÊÇ·ñ´ò¿ª¸Õ²åÈëµÄ U ÅÌ, " CandySel, "U ÅÌ¼ì²â", 4, A_ScreenWidth-300, A_ScreenHeight-200) = "yes")
+if (MsgBox("æ˜¯å¦æ‰“å¼€åˆšæ’å…¥çš„ U ç›˜, " CandySel, "U ç›˜æ£€æµ‹", 4, A_ScreenWidth-300, A_ScreenHeight-200) = "yes")
   run %CandySel%
 ;else
   ;exitapp

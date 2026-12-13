@@ -8,6 +8,9 @@ Cando|SpecifyOptRun|有道词典翻译|1408|;查询单词
 ;=============Cmd=============
 Run|cmd /k tasklist|显示运行进程
 Run|cmd /k tasklist /FI "PID eq ☆输入的参数☆"|显示指定进程|;输入进程编号
+Run|cmd /k net stop Spooler|停止打印服务|;输入服务名称
+Run|cmd /k net stop ☆输入的参数☆ /y|停止服务|;输入服务名称
+Run|cmd /k net start ☆输入的参数☆ /y|启动服务|;输入服务名称
 Run|cmd /k powercfg /requests|列出阻止‌关闭屏幕‌的进程或驱动
 Run|cmd /k getmac /v|获取Mac地址
 Run|cmd /k hostname| 计算机名称

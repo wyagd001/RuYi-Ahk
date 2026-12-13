@@ -1,13 +1,13 @@
-;|3.0|2025.09.11|1738
+ï»¿;|3.0|2025.09.11|1738
 CandySel := A_Args[1]
 ;CandySel := "C:\"
 SplitPath, CandySel, , , , , OutDrive
 DriveSpaceFree, OutputSpace, % CandySel
 if (OutputSpace < 1024)
-  PleasantNotify("´ÅÅÌÊ£Óà¿Õ¼ä²»×ã", "C ÅÌÊ£Óà¿Õ¼ä²»×ã 1 GB, Ö»ÓÐ " OutputSpace / 1024 " GB. Çë¼°Ê±ÇåÀí´ÅÅÌ!!!", 400, 120, "b r", "P")
+  PleasantNotify("ç£ç›˜å‰©ä½™ç©ºé—´ä¸è¶³", "C ç›˜å‰©ä½™ç©ºé—´ä¸è¶³ 1 GB, åªæœ‰ " OutputSpace / 1024 " GB. è¯·åŠæ—¶æ¸…ç†ç£ç›˜!!!", 400, 120, "b r", "P")
 else
   exitapp
-  ;msgbox %OutDrive% ÅÌÈÝÁ¿ÒÑÐ¡ÓÚ 100 GB£¬ÇëÇåÀíÎÄ¼þ£¡£¡£¡
+  ;msgbox %OutDrive% ç›˜å®¹é‡å·²å°äºŽ 100 GBï¼Œè¯·æ¸…ç†æ–‡ä»¶ï¼ï¼ï¼
 return
 
 PleasantNotify(title, message, pnW=700, pnH=300, position="b r", time=10) {
@@ -15,7 +15,7 @@ PleasantNotify(title, message, pnW=700, pnH=300, position="b r", time=10) {
   Notify_Destroy()
   Gui, Notify: +AlwaysOnTop +ToolWindow -SysMenu -Caption +LastFound
   PN_hwnd := WinExist()
-  ;WinSet, ExStyle, +0x20   ;  ²»¿Éµã»÷
+  ;WinSet, ExStyle, +0x20   ;  ä¸å¯ç‚¹å‡»
   WinSet, Transparent, 0
   Gui, Notify: Color, 0xF2F2F0
   Gui, Notify: Font, c0x07D82F s18 wBold, Segoe UI

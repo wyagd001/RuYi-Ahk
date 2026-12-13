@@ -12,8 +12,8 @@ curclip_File := []
 GUI +AlwaysOnTop +ToolWindow +E0x08000000 +hwndhGui
 GUI, Add, Pic, x10 y10 w64 h64 gcopytoclip vhclip Icon71, shell32.dll
 GUI, Add, Pic, xp+70 yp w64 h64 gcopytoclip vhtext Icon71, shell32.dll
-GUI, Add, Pic, xp+70 yp w64 h64 gcopytoclip vhpic Icon326, shell32.dll
-GUI, Add, Pic, xp+70 yp w64 h64 gcopytoclip vhfile Icon4, shell32.dll
+GUI, Add, Pic, xp+70 yp w64 h64 gcopytoclip vhpic Icon118, shell32.dll
+GUI, Add, Pic, xp+70 yp w64 h64 gcopytoclip vhfile Icon279, shell32.dll
 GUI, Add, Text, x50 y75 gshowclipmenu vhclipm, ▽
 gui, Show, w280 Center NoActivate, 剪贴板中转站
 OnMessage(0x0200, "WM_MOUSEMOVE")

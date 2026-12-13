@@ -1,4 +1,4 @@
-;|3.0|2026.11.02|1757
+﻿;|3.0|2026.11.02|1757
 #SingleInstance force
 #NoEnv
 CandySel := A_Args[1]
